@@ -1,0 +1,15 @@
+.{
+    .name = .oniguruma,
+    .version = "6.9.9",
+    .fingerprint = 0xe3b537b18c5785a8,
+    .paths = .{""},
+    .dependencies = .{
+        // kkos/oniguruma
+        .oniguruma = .{
+            .path = "../../zig-vendor/oniguruma-N-V-__8AAHjwMQDBXnLq3Q2QhaivE0kE2aD138vtX2Bq1g7c",
+            .lazy = true,
+        },
+
+        .apple_sdk = .{ .path = "../apple-sdk" },
+    },
+}

@@ -1,0 +1,14 @@
+.{
+    .name = .libintl,
+    .version = "0.24.0",
+    .fingerprint = 0x16434c723ba7278a,
+    .paths = .{""},
+    .dependencies = .{
+        .gettext = .{
+            .path = "../../zig-vendor/gettext-N-V-__8AADcZkgn4cMhTUpIz6mShCKyqqB-NBtf_S2bHaTC-",
+            .lazy = true,
+        },
+
+        .apple_sdk = .{ .path = "../apple-sdk" },
+    },
+}

@@ -1,0 +1,15 @@
+.{
+    .name = .spirv_cross,
+    .version = "13.1.1",
+    .fingerprint = 0x7ea1d8312b06cca,
+    .paths = .{""},
+    .dependencies = .{
+        // KhronosGroup/SPIRV-Cross
+        .spirv_cross = .{
+            .path = "../../zig-vendor/spirv_cross-N-V-__8AANb6pwD7O1WG6L5nvD_rNMvnSc9Cpg1ijSlTYywv",
+            .lazy = true,
+        },
+
+        .apple_sdk = .{ .path = "../apple-sdk" },
+    },
+}

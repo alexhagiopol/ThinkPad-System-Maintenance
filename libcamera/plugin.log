@@ -1,0 +1,14 @@
+/home/hagiopol/Documents/ThinkPad-audit/libcamera/downloads/pipewire/spa/plugins/libcamera/libcamera-device.cpp:53:71: warning: ‘using libcamera::Span = class std::span<const long int>’ is deprecated: use std::span instead [-Wdeprecated-declarations]
+   53 | const libcamera::Span<const int64_t> cameraDevice(const Camera& camera)
+      |                                                                       ^
+In file included from <command-line>:
+/home/hagiopol/.local/opt/thinkpad-libcamera-0.8.0/include/libcamera/libcamera/base/span.h:17:7: note: declared here
+   17 | using Span [[deprecated("use std::span instead")]] = std::span<T, Extent>;
+      |       ^~~~
+/home/hagiopol/Documents/ThinkPad-audit/libcamera/downloads/pipewire/spa/plugins/libcamera/libcamera-source.cpp:306:89: warning: ‘using libcamera::Span = class std::span<const libcamera::FrameBuffer::Plane>’ is deprecated: use std::span instead [-Wdeprecated-declarations]
+  306 | std::size_t count_unique_fds(libcamera::Span<const libcamera::FrameBuffer::Plane> planes)
+      |                                                                                         ^
+In file included from <command-line>:
+/home/hagiopol/.local/opt/thinkpad-libcamera-0.8.0/include/libcamera/libcamera/base/span.h:17:7: note: declared here
+   17 | using Span [[deprecated("use std::span instead")]] = std::span<T, Extent>;
+      |       ^~~~

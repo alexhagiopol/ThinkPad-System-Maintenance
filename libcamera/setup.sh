@@ -1,0 +1,2 @@
+source "$(dirname -- "${BASH_SOURCE[0]}")/env.sh"
+meson setup build downloads/libcamera --prefix="$prefix" --libdir=lib --buildtype=release --wrap-mode=nofallback -Dpipelines=simple,uvcvideo -Dipas=softisp -Dsoftisp-gpu=enabled -Dudev=enabled -Ddocumentation=disabled -Dcam=disabled -Dqcam=disabled -Dgstreamer=disabled -Dpycamera=disabled -Dtracing=disabled -Dv4l2=disabled -Dlc-compliance=disabled -Dlibdw=disabled -Dlibunwind=disabled -Dwerror=false -Db_lto=false -Doptimization=2 -Dcpp_link_args="-Wl,-rpath,$prefix/lib" -Dc_link_args="-Wl,-rpath,$prefix/lib"

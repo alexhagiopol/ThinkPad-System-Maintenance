@@ -1,0 +1,15 @@
+.{
+    .name = .glslang,
+    .version = "14.2.0",
+    .fingerprint = 0x274a35558e2e504,
+    .paths = .{""},
+    .dependencies = .{
+        // KhronosGroup/glslang
+        .glslang = .{
+            .path = "../../zig-vendor/glslang-N-V-__8AABzkUgISeKGgXAzgtutgJsZc0-kkeqBBscJgMkvy",
+            .lazy = true,
+        },
+
+        .apple_sdk = .{ .path = "../apple-sdk" },
+    },
+}

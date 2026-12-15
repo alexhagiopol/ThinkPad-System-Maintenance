@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'">
+<title>ThinkPad • Local media checks</title>
+<style>
+*{box-sizing:border-box}body{background:#101820;color:#f6f8ff;max-width:960px;margin:auto;padding:4vw;font:16px/1.55 system-ui}h1,h2{line-height:1.2;margin:.3em 0}h2{font-size:1.25em}section{padding:22px 0;border-top:1px solid #405364}p{color:#c4d1db}button,select{font:inherit;border:0;color:#0c2332;background:#83e5d6;padding:8px 14px;border-radius:7px;margin:3px;cursor:pointer}select{background:#edf3f7}output{display:block;margin-top:10px;color:#99e5ff;font-variant-numeric:tabular-nums}video{max-width:100%;max-height:52vh;margin-top:12px}meter{display:block;width:100%;height:25px}#bar{background:linear-gradient(90deg,#000,#fff);height:48px;border-radius:4px}small{color:#83e5d6;font-weight:600;letter-spacing:.12em}
+</style>
+<small>THINKPAD &nbsp; / &nbsp; LOCAL DIAGNOSTICS</small>
+<h1>Media checks</h1>
+<p>Use an updated browser. Each test starts on click. Choose the internal device in the browser or system settings. No recording, storage or network requests. Camera and microphone stop after 30 seconds or when you leave this tab.</p>
+<section><h2>Camera</h2>
+<p>Open the lid and shutter. Use even lighting. Check fine text and hand motion. The selected mode is requested without a lower fallback. A browser can still crop or scale the sensor image.</p>
+<select id="mode" aria-label="Requested camera resolution"><option>1920x1080</option><option>2560x1440</option><option>3840x2160</option></select>
+<button id="cam">Preview at 30 fps</button><button class="stop">Stop</button>
+<output id="cs">Ready</output><video id="v" muted playsinline hidden></video></section>
+<section><h2>Microphone</h2>
+<p>Stay quiet for a moment, then speak normally. Look for a clear rise above room noise. Repeated peaks near 0 dBFS suggest clipping risk. The meter combines channels. Browser processing is requested off.</p>
+<button id="mic">Measure input</button><button class="stop">Stop</button><meter id="level" min="-80" max="0" value="-80" aria-label="Microphone peak in dBFS"></meter><output id="ms">Ready</output></section>
+<section><h2>Stereo speakers</h2><p>Select the built-in speakers, unmute and start at low volume. Listen for a short, soft tone on the chosen side.</p>
+<button id="left">Left</button><button id="right">Right</button><output id="ss">Ready</output></section>
+<section><h2>Display</h2><p>Move this window to the display under test. Look for smooth grayscale transitions. Frame timing measures browser rendering and may be limited by power settings or the compositor. Confirm the physical mode with <code>gdctl show -v</code>.</p><div id="bar"></div><p><button id="hz">Sample for 4 seconds</button></p><output id="ds">Ready</output></section>
+<script>
+const el=id=>document.getElementById(id), v=el('v');
+let generation=0,stream,ctx,timer,frame,active;
+function stop(){
+ generation++;clearTimeout(timer);cancelAnimationFrame(frame);
+ if(stream)stream.getTracks().forEach(t=>t.stop());
+ stream=null;v.srcObject=null;v.hidden=true;
+ if(ctx)ctx.close().catch(()=>{});ctx=null;el('level').value=-80;
+ if(active)active.textContent+=' · stopped';active=null;
+}
+document.querySelectorAll('.stop').forEach(b=>b.onclick=stop);
+window.addEventListener('pagehide',stop);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+async function start(kind){
+ stop();const token=generation;
+ const out=active=el(kind+'s');out.textContent='Starting…';
+ try{
+ if(kind==='s'){
+ const c=ctx=new AudioContext();await c.resume();if(token!==generation)return;
+ const osc=c.createOscillator(),gain=c.createGain(),pan=c.createStereoPanner(),now=c.currentTime;
+ pan.pan.value=side;osc.frequency.value=520;gain.gain.setValueAtTime(0,now);
+ gain.gain.linearRampToValueAtTime(.045,now+.04);gain.gain.setValueAtTime(.045,now+.65);gain.gain.linearRampToValueAtTime(0,now+.75);
+ osc.connect(gain).connect(pan).connect(c.destination);osc.start();osc.stop(now+.76);
+ out.textContent=side<0?'Left':'Right';timer=setTimeout(stop,900);return;
+ }
+ const [w,h]=el('mode').value.split('x').map(Number);
+ const opts=kind==='c'?{video:{width:{exact:w},height:{exact:h},frameRate:{min:29.9,ideal:30,max:30.1}}}:{audio:{sampleRate:{ideal:48000},channelCount:{ideal:2},echoCancellation:false,autoGainControl:false,noiseSuppression:false}};
+ if(kind==='m'){ctx=new AudioContext();await ctx.resume();if(token!==generation)return}
+ const s=await navigator.mediaDevices.getUserMedia(opts);
+ if(token!==generation||document.hidden){s.getTracks().forEach(t=>t.stop());return}
+ stream=s;timer=setTimeout(stop,30000);
+ const t=s.getTracks()[0],a=t.getSettings();
+ if(kind==='c'){
+ v.srcObject=s;v.hidden=false;await v.play();if(token!==generation)return;
+ const label=t.label+' · '+a.width+' × '+a.height+' · '+(a.frameRate??'?')+' fps negotiated';
+ out.textContent=label;
+ if(!v.requestVideoFrameCallback)return;
+ let first,base;
+ function tick(now,meta){
+ if(token!==generation)return;
+ if(first===undefined){first=now;base=meta.presentedFrames}
+ if(now-first>1000)out.textContent=label+' · '+((meta.presentedFrames-base)*1000/(now-first)).toFixed(1)+' fps presented (average)';
+ v.requestVideoFrameCallback(tick)}
+ v.requestVideoFrameCallback(tick);
+ }else{
+ const analyser=ctx.createAnalyser();ctx.createMediaStreamSource(s).connect(analyser);
+ const buf=new Float32Array(analyser.fftSize);
+ const label=t.label+' · '+(a.sampleRate??'?')+' Hz · channels '+(a.channelCount??'?');
+ let peak=-100;
+ function tick(){
+ if(token!==generation)return;
+ analyser.getFloatTimeDomainData(buf);let x=0;for(const sample of buf)x=Math.max(x,Math.abs(sample));
+ const db=20*Math.log10(Math.max(.00001,x));peak=Math.max(db,peak);
+ el('level').value=db;out.textContent=label+' · '+db.toFixed(1)+' dBFS · peak '+peak.toFixed(1)+' dBFS';frame=requestAnimationFrame(tick)}
+ tick();
+ }
+ }catch(e){if(token===generation){out.textContent=e.name+' '+(e.constraint||e.message);stop()}}
+}
+let side=0;
+el('left').onclick=()=>{side=-1;start('s')};el('right').onclick=()=>{side=1;start('s')};
+el('mic').onclick=()=>start('m');el('cam').onclick=()=>start('c');
+el('hz').onclick=()=>{stop();const out=el('ds');out.textContent='Sampling…';let n=0,first;
+ function tick(now){if(first===undefined)first=now;if(now-first>=4000){out.textContent=(1000*n/(now-first)).toFixed(1)+' frames/s · browser pixel ratio '+devicePixelRatio;return}n++;frame=requestAnimationFrame(tick)}
+ frame=requestAnimationFrame(tick)};
+</script></html>

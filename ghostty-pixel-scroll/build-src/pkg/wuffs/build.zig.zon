@@ -1,0 +1,25 @@
+.{
+    .name = .wuffs,
+    .version = "0.0.0",
+    .fingerprint = 0x67c0c059de921c4f,
+    .dependencies = .{
+        // google/wuffs
+        .wuffs = .{
+            .path = "../../zig-vendor/wuffs-N-V-__8AAAzZywE3s51XfsLbP9eyEw57ae9swYB9aGB6fCMs",
+            .lazy = true,
+        },
+
+        // make-github-pseudonymous-again/pixels
+        .pixels = .{
+            .path = "../../zig-vendor/pixels-N-V-__8AADYiAAB_80AWnH1AxXC0tql9thT-R-DYO1gBqTLc",
+            .lazy = true,
+        },
+
+        .apple_sdk = .{ .path = "../apple-sdk" },
+    },
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "src",
+    },
+}

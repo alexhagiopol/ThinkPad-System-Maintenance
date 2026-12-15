@@ -1,0 +1,61 @@
+test-lib-vt
++- run test
+   +- compile test Debug native 1 errors
+src/lib/union.zig:90:27: error: extern unions cannot contain fields of type 'terminal.osc.parsers.semantic_prompt.Command'
+            break :cvalue @Type(.{ .@"union" = .{
+                          ^~~~~
+src/lib/union.zig:90:27: note: only extern structs and ABI sized packed structs are extern compatible
+src/terminal/osc/parsers/semantic_prompt.zig:16:21: note: struct declared here
+pub const Command = struct {
+                    ^~~~~~
+referenced by:
+    comptime: src/lib/union.zig:33:35
+    c_union: src/lib/union.zig:27:12
+    9 reference(s) hidden; use '-freference-trace=11' to see all references
+error: the following command failed with 1 compilation errors:
+/usr/lib/zig0.15/bin/zig test .zig-cache/o/99905a76f76f17877c2a9eac8a3ec91f/libsimdutf.a .zig-cache/o/db195785b656f29dcf96e3b1f73a8349/libhighway.a .zig-cache/o/da8cb06cc418c3668f17067bf4f26a21/libutfcpp.a -cflags -DHWY_DISABLED_TARGETS=472 -- /home/hagiopol/Documents/ThinkPad-System-Maintenance/ghostty-pixel-scroll/build-src/src/simd/base64.cpp /home/hagiopol/Documents/ThinkPad-System-Maintenance/ghostty-pixel-scroll/build-src/src/simd/codepoint_width.cpp /home/hagiopol/Documents/ThinkPad-System-Maintenance/ghostty-pixel-scroll/build-src/src/simd/index_of.cpp /home/hagiopol/Documents/ThinkPad-System-Maintenance/ghostty-pixel-scroll/build-src/src/simd/vt.cpp -ODebug -I .zig-cache/o/e93af3b8afae5979286ca1a2021755cc -I .zig-cache/o/d11e86ecce2266fa4ddbdf53ab79b4e1 -I .zig-cache/o/177626aaec105fd19ac87dba25dcc956 -I /home/hagiopol/Documents/ThinkPad-System-Maintenance/ghostty-pixel-scroll/build-src/src --dep build_options --dep terminal_options --dep unicode_tables --dep symbols_tables --dep uucode -Mroot=/home/hagiopol/Documents/ThinkPad-System-Maintenance/ghostty-pixel-scroll/build-src/src/lib_vt.zig -Mbuild_options=.zig-cache/c/d239f42fdf2de17c6e4c91942865041b/options.zig -Mterminal_options=.zig-cache/c/3b145ebe0882b020a0948c22bdfac9f9/options.zig -Municode_tables=.zig-cache/o/8084de1de3ed7db9e565adb23a914bd6/props.zig -Msymbols_tables=.zig-cache/o/8084de1de3ed7db9e565adb23a914bd6/symbols.zig -ODebug --dep types.zig --dep config.zig --dep types.x.zig --dep tables --dep get.zig -Muucode=/home/hagiopol/Documents/ThinkPad-System-Maintenance/ghostty-pixel-scroll/build-src/zig-vendor/uucode-0.2.0-ZZjBPqZVVABQepOqZHR7vV_NcaN-wats0IB6o-Exj6m9/src/root.zig -ODebug --dep config.zig --dep get.zig -Mtypes.zig=/home/hagiopol/Documents/ThinkPad-System-Maintenance/ghostty-pixel-scroll/build-src/zig-vendor/uucode-0.2.0-ZZjBPqZVVABQepOqZHR7vV_NcaN-wats0IB6o-Exj6m9/src/types.zig -ODebug --dep types.zig -Mconfig.zig=/home/hagiopol/Documents/ThinkPad-System-Maintenance/ghostty-pixel-scroll/build-src/zig-vendor/uucode-0.2.0-ZZjBPqZVVABQepOqZHR7vV_NcaN-wats0IB6o-Exj6m9/src/config.zig -ODebug --dep config.x.zig -Mtypes.x.zig=/home/hagiopol/Documents/ThinkPad-System-Maintenance/ghostty-pixel-scroll/build-src/zig-vendor/uucode-0.2.0-ZZjBPqZVVABQepOqZHR7vV_NcaN-wats0IB6o-Exj6m9/src/x/types.x.zig -ODebug --dep types.zig --dep types.x.zig --dep config.zig --dep build_config -Mtables=.zig-cache/o/56c0c1b1a920e210525a4077b394cc5f/tables.zig -ODebug --dep types.zig --dep tables -Mget.zig=/home/hagiopol/Documents/ThinkPad-System-Maintenance/ghostty-pixel-scroll/build-src/zig-vendor/uucode-0.2.0-ZZjBPqZVVABQepOqZHR7vV_NcaN-wats0IB6o-Exj6m9/src/get.zig -ODebug --dep types.x.zig --dep types.zig --dep config.zig -Mconfig.x.zig=/home/hagiopol/Documents/ThinkPad-System-Maintenance/ghostty-pixel-scroll/build-src/zig-vendor/uucode-0.2.0-ZZjBPqZVVABQepOqZHR7vV_NcaN-wats0IB6o-Exj6m9/src/x/config.x.zig --dep types.zig --dep config.zig --dep types.x.zig --dep config.x.zig -Mbuild_config=/home/hagiopol/Documents/ThinkPad-System-Maintenance/ghostty-pixel-scroll/build-src/src/build/uucode_config.zig -lc++ -lc --test-filter "pixel scroll overscan" --cache-dir .zig-cache --global-cache-dir debian/zig-cache --name test --zig-lib-dir /usr/lib/zig0.15/lib/ --listen=-
+
+Build Summary: 19/22 steps succeeded; 1 failed; 24/24 tests passed
+test-lib-vt transitive failure
++- run test 24 passed 3ms MaxRSS:8M
+|  +- compile test Debug native success 8s MaxRSS:300M
+|     +- WriteFile  cached
+|     +- compile lib simdutf Debug native success 1s MaxRSS:248M
+|     +- WriteFile hwy cached
+|     +- compile lib highway Debug native success 2s MaxRSS:464M
+|     +- WriteFile  cached
+|     +- compile lib utfcpp Debug native success 58ms MaxRSS:107M
+|     +- compile lib simdutf Debug native (reused)
+|     +- compile lib highway Debug native (reused)
+|     +- compile lib utfcpp Debug native (reused)
+|     +- options cached
+|     +- options success
+|     +- WriteFile props.zig cached
+|     |  +- run exe props-unigen cached
+|     |  |  +- compile exe props-unigen Debug native cached 35ms MaxRSS:90M
+|     |  |     +- run exe uucode_build_tables (tables.zig) cached
+|     |  |        +- compile exe uucode_build_tables Debug native cached 24ms MaxRSS:89M
+|     |  +- run exe symbols-unigen cached
+|     |     +- compile exe symbols-unigen Debug native cached 23ms MaxRSS:90M
+|     |        +- run exe uucode_build_tables (tables.zig) (+1 more reused dependencies)
+|     +- WriteFile props.zig (+2 more reused dependencies)
+|     +- run exe uucode_build_tables (tables.zig) (+1 more reused dependencies)
++- run test transitive failure
+   +- compile test Debug native 1 errors
+      +- WriteFile  (reused)
+      +- compile lib simdutf Debug native (reused)
+      +- WriteFile hwy (reused)
+      +- compile lib highway Debug native (reused)
+      +- WriteFile  (reused)
+      +- compile lib utfcpp Debug native (reused)
+      +- compile lib simdutf Debug native (reused)
+      +- compile lib highway Debug native (reused)
+      +- compile lib utfcpp Debug native (reused)
+      +- options cached
+      +- options success
+      +- WriteFile props.zig (+2 more reused dependencies)
+      +- WriteFile props.zig (+2 more reused dependencies)
+      +- run exe uucode_build_tables (tables.zig) (+1 more reused dependencies)
+
+error: the following build command failed with exit code 1:
+.zig-cache/o/a54dbb05a57b1b2c9c8d603339b6628f/build /usr/lib/zig0.15/bin/zig /usr/lib/zig0.15/lib /home/hagiopol/Documents/ThinkPad-System-Maintenance/ghostty-pixel-scroll/build-src .zig-cache debian/zig-cache --seed 0xa8bf195e -Z7800b6780d76d846 test-lib-vt -Dtest-filter=pixel scroll overscan -fsys=freetype -fsys=harfbuzz -fsys=fontconfig -fsys=libpng -fsys=zlib --summary all

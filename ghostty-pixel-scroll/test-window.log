@@ -1,0 +1,8 @@
+warning(gtk_ghostty_application): setting GDK_DEBUG=
+warning(gtk_ghostty_application): setting GDK_DISABLE=gles-api,vulkan
+warning(glib): WARNING: Adwaita: The resource style-dark.css is deprecated and shouldn't be used anymore. Use style.css with media queries instead.
+warning(glib): WARNING: Adwaita: The resource style-hc.css is deprecated and shouldn't be used anymore. Use style.css with media queries instead.
+warning(glib): WARNING: Adwaita: The resource style-hc-dark.css is deprecated and shouldn't be used anymore. Use style.css with media queries instead.
+warning(gtk_ghostty_application): unimplemented action=.cell_size
+warning(gtk_ghostty_surface): pixel-scroll test received a GTK surface delta: y=-4.07421875
+warning(generic_renderer): pixel-scroll test queued a frame with a 31-pixel offset

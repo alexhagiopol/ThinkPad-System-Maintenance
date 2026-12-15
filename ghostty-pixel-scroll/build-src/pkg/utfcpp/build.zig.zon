@@ -1,0 +1,16 @@
+.{
+    .name = .utfcpp,
+    .version = "4.0.5",
+    .fingerprint = 0xcd99aeb2334ae11a,
+    .paths = .{""},
+    .dependencies = .{
+        // nemtrif/utfcpp
+        .utfcpp = .{
+            .path = "../../zig-vendor/utfcpp-N-V-__8AAHffAgDU0YQmynL8K35WzkcnMUmBVQHQ0jlcKpjH",
+            .lazy = true,
+        },
+
+        .apple_sdk = .{ .path = "../apple-sdk" },
+        .android_ndk = .{ .path = "../android-ndk" },
+    },
+}

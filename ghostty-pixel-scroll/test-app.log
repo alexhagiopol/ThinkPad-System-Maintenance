@@ -1,0 +1,119 @@
+test
++- run test ghostty-test
+   +- compile test ghostty-test Debug native-native failure
+error: warning(link): unexpected LLD stderr:
+ld.lld: warning: .zig-cache/o/b92e76b1d4100da3de07d8cecdf15e83/libdcimgui.a: archive member '/usr/lib/x86_64-linux-gnu/libfreetype.so' is neither ET_REL nor LLVM bitcode
+ld.lld: warning: .zig-cache/o/b92e76b1d4100da3de07d8cecdf15e83/libdcimgui.a: archive member '/usr/lib/x86_64-linux-gnu/libfreetype.so' is neither ET_REL nor LLVM bitcode
+
+
+
+Build Summary: 69/69 steps succeeded; 68/68 tests passed
+test success
++- run test ghostty-test 68 passed 45ms MaxRSS:38M
+   +- compile test ghostty-test Debug native-native success 17s MaxRSS:1G
+      +- WriteFile helpgen.zig success
+      |  +- run exe helpgen success 321ms MaxRSS:8M
+      |     +- compile exe helpgen Debug native success 2s MaxRSS:211M
+      |        +- options cached
+      +- WriteFile props.zig cached
+      |  +- run exe props-unigen cached
+      |  |  +- compile exe props-unigen Debug native cached 69ms MaxRSS:90M
+      |  |     +- run exe uucode_build_tables (tables.zig) cached
+      |  |        +- compile exe uucode_build_tables Debug native cached 23ms MaxRSS:90M
+      |  +- run exe symbols-unigen cached
+      |     +- compile exe symbols-unigen Debug native cached 40ms MaxRSS:90M
+      |        +- run exe uucode_build_tables (tables.zig) (+1 more reused dependencies)
+      +- WriteFile props.zig (+2 more reused dependencies)
+      +- WriteFile framedata.compressed cached
+      |  +- run exe framegen (framedata.compressed) cached
+      |     +- compile exe framegen Debug native cached 73ms MaxRSS:87M
+      +- WriteFile  cached
+      +- compile lib oniguruma Debug native-native success 3s MaxRSS:174M
+      |  +- configure cmake header dependency to config.h cached
+      +- WriteFile  cached
+      +- compile lib glslang Debug native-native success 14s MaxRSS:381M
+      +- WriteFile  cached
+      +- compile lib spirv_cross Debug native-native success 14s MaxRSS:547M
+      +- WriteFile  cached
+      +- compile lib simdutf Debug native-native success 8s MaxRSS:373M
+      +- WriteFile hwy cached
+      +- compile lib highway Debug native-native success 8s MaxRSS:462M
+      +- WriteFile  cached
+      +- compile lib utfcpp Debug native-native success 222ms MaxRSS:107M
+      +- WriteFile  cached
+      +- compile lib dcimgui Debug native-native success 9s MaxRSS:356M
+      +- run glib-compile-resources (ghostty_resources.h) cached
+      |  +- run exe generate_gresource_xml cached
+      |     +- compile exe generate_gresource_xml Debug native cached 186ms MaxRSS:89M
+      |     +- run exe gtk_blueprint_compiler (1.0/clipboard-confirmation-dialog.ui) cached
+      |     |  +- compile exe gtk_blueprint_compiler Debug native cached 291ms MaxRSS:89M
+      |     +- run exe gtk_blueprint_compiler (1.4/clipboard-confirmation-dialog.ui) cached
+      |     |  +- compile exe gtk_blueprint_compiler Debug native (reused)
+      |     +- run exe gtk_blueprint_compiler (1.2/close-confirmation-dialog.ui) cached
+      |     |  +- compile exe gtk_blueprint_compiler Debug native (reused)
+      |     +- run exe gtk_blueprint_compiler (1.2/config-errors-dialog.ui) cached
+      |     |  +- compile exe gtk_blueprint_compiler Debug native (reused)
+      |     +- run exe gtk_blueprint_compiler (1.2/debug-warning.ui) cached
+      |     |  +- compile exe gtk_blueprint_compiler Debug native (reused)
+      |     +- run exe gtk_blueprint_compiler (1.3/debug-warning.ui) cached
+      |     |  +- compile exe gtk_blueprint_compiler Debug native (reused)
+      |     +- run exe gtk_blueprint_compiler (1.5/imgui-widget.ui) cached
+      |     |  +- compile exe gtk_blueprint_compiler Debug native (reused)
+      |     +- run exe gtk_blueprint_compiler (1.5/inspector-widget.ui) cached
+      |     |  +- compile exe gtk_blueprint_compiler Debug native (reused)
+      |     +- run exe gtk_blueprint_compiler (1.5/inspector-window.ui) cached
+      |     |  +- compile exe gtk_blueprint_compiler Debug native (reused)
+      |     +- run exe gtk_blueprint_compiler (1.2/resize-overlay.ui) cached
+      |     |  +- compile exe gtk_blueprint_compiler Debug native (reused)
+      |     +- run exe gtk_blueprint_compiler (1.2/search-overlay.ui) cached
+      |     |  +- compile exe gtk_blueprint_compiler Debug native (reused)
+      |     +- run exe gtk_blueprint_compiler (1.2/key-state-overlay.ui) cached
+      |     |  +- compile exe gtk_blueprint_compiler Debug native (reused)
+      |     +- run exe gtk_blueprint_compiler (1.5/split-tree.ui) cached
+      |     |  +- compile exe gtk_blueprint_compiler Debug native (reused)
+      |     +- run exe gtk_blueprint_compiler (1.5/split-tree-split.ui) cached
+      |     |  +- compile exe gtk_blueprint_compiler Debug native (reused)
+      |     +- run exe gtk_blueprint_compiler (1.2/surface.ui) cached
+      |     |  +- compile exe gtk_blueprint_compiler Debug native (reused)
+      |     +- run exe gtk_blueprint_compiler (1.5/surface-scrolled-window.ui) cached
+      |     |  +- compile exe gtk_blueprint_compiler Debug native (reused)
+      |     +- run exe gtk_blueprint_compiler (1.3/surface-child-exited.ui) cached
+      |     |  +- compile exe gtk_blueprint_compiler Debug native (reused)
+      |     +- run exe gtk_blueprint_compiler (1.5/tab.ui) cached
+      |     |  +- compile exe gtk_blueprint_compiler Debug native (reused)
+      |     +- run exe gtk_blueprint_compiler (1.5/title-dialog.ui) cached
+      |     |  +- compile exe gtk_blueprint_compiler Debug native (reused)
+      |     +- run exe gtk_blueprint_compiler (1.5/window.ui) cached
+      |     |  +- compile exe gtk_blueprint_compiler Debug native (reused)
+      |     +- run exe gtk_blueprint_compiler (1.5/command-palette.ui) cached
+      |        +- compile exe gtk_blueprint_compiler Debug native (reused)
+      +- compile lib oniguruma Debug native-native (+1 more reused dependencies)
+      +- compile lib glslang Debug native-native (reused)
+      +- compile lib spirv_cross Debug native-native (reused)
+      +- compile lib simdutf Debug native-native (reused)
+      +- compile lib highway Debug native-native (reused)
+      +- compile lib utfcpp Debug native-native (reused)
+      +- compile lib dcimgui Debug native-native (reused)
+      +- run glib-compile-resources (ghostty_resources.c) cached
+      |  +- run exe generate_gresource_xml (+22 more reused dependencies)
+      +- options cached
+      +- options success
+      +- WriteFile  (reused)
+      +- compile lib dcimgui Debug native-native (reused)
+      +- compile lib dcimgui Debug native-native (reused)
+      +- run exe zig-wayland-scanner (wayland.zig) cached
+      |  +- compile exe zig-wayland-scanner Debug native cached 27ms MaxRSS:89M
+      +- WriteFile helpgen.zig (+1 more reused dependencies)
+      +- WriteFile props.zig (+2 more reused dependencies)
+      +- WriteFile props.zig (+2 more reused dependencies)
+      +- WriteFile framedata.compressed (+1 more reused dependencies)
+      +- translate-c success 215ms MaxRSS:105M
+      +- options cached
+      +- options cached
+      +- run exe uucode_build_tables (tables.zig) (+1 more reused dependencies)
+      +- options cached
+      +- run exe uucode_build_tables (tables.zig) cached
+      |  +- compile exe uucode_build_tables Debug native cached 18ms MaxRSS:90M
+      |     +- WriteFile build_config2.zig cached
+      +- WriteFile build_config2.zig (reused)
+

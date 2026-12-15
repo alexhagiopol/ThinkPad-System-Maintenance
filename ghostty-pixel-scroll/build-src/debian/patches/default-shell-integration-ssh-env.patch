@@ -1,0 +1,20 @@
+Description: Enable the ssh-env shell integration feature by default
+ Ghostty propagates TERM=xterm-ghostty when ssh'ing to remote hosts.
+ Even if the remote host has a latest ncurses-term, it may only recognize
+ TERM=ghostty. The ssh-env shell integration feature does an auto
+ conversion of TERM to xterm-256color. This patch ensures that custom
+ ghostty configurations are not overridden.
+Author: Pushkar Kulkarni <pushkar.kulkarni@canonical.com>
+Forwarded: not-needed
+
+--- ghostty.orig/src/config/Config.zig
++++ ghostty/src/config/Config.zig
+@@ -8470,7 +8470,7 @@
+     cursor: bool = true,
+     sudo: bool = false,
+     title: bool = true,
+-    @"ssh-env": bool = false,
++    @"ssh-env": bool = true,
+     @"ssh-terminfo": bool = false,
+     path: bool = true,
+ };

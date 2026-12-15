@@ -1,0 +1,46 @@
+Regenerating IPA modules signatures
+Installing include/libcamera/ipa/core_ipa_interface.h to /home/hagiopol/.local/opt/thinkpad-libcamera-0.8.0/include/libcamera/libcamera/ipa
+Installing include/libcamera/ipa/softisp_ipa_interface.h to /home/hagiopol/.local/opt/thinkpad-libcamera-0.8.0/include/libcamera/libcamera/ipa
+Installing include/libcamera/control_ids.h to /home/hagiopol/.local/opt/thinkpad-libcamera-0.8.0/include/libcamera/libcamera
+Installing include/libcamera/property_ids.h to /home/hagiopol/.local/opt/thinkpad-libcamera-0.8.0/include/libcamera/libcamera
+Installing include/libcamera/formats.h to /home/hagiopol/.local/opt/thinkpad-libcamera-0.8.0/include/libcamera/libcamera
+Installing include/libcamera/libcamera.h to /home/hagiopol/.local/opt/thinkpad-libcamera-0.8.0/include/libcamera/libcamera
+Installing src/libcamera/base/libcamera-base.so.0.8.0 to /home/hagiopol/.local/opt/thinkpad-libcamera-0.8.0/lib
+Installing src/libcamera/libcamera.so.0.8.0 to /home/hagiopol/.local/opt/thinkpad-libcamera-0.8.0/lib
+Installing src/libcamera/proxy/worker/softisp_ipa_proxy to /home/hagiopol/.local/opt/thinkpad-libcamera-0.8.0/libexec/libcamera
+Installing src/ipa/softisp/ipa_softisp.so to /home/hagiopol/.local/opt/thinkpad-libcamera-0.8.0/lib/libcamera/ipa
+Installing /home/hagiopol/Documents/ThinkPad-audit/libcamera/downloads/libcamera/include/libcamera/base/bound_method.h to /home/hagiopol/.local/opt/thinkpad-libcamera-0.8.0/include/libcamera/libcamera/base
+Installing /home/hagiopol/Documents/ThinkPad-audit/libcamera/downloads/libcamera/include/libcamera/base/class.h to /home/hagiopol/.local/opt/thinkpad-libcamera-0.8.0/include/libcamera/libcamera/base
+Installing /home/hagiopol/Documents/ThinkPad-audit/libcamera/downloads/libcamera/include/libcamera/base/flags.h to /home/hagiopol/.local/opt/thinkpad-libcamera-0.8.0/include/libcamera/libcamera/base
+Installing /home/hagiopol/Documents/ThinkPad-audit/libcamera/downloads/libcamera/include/libcamera/base/object.h to /home/hagiopol/.local/opt/thinkpad-libcamera-0.8.0/include/libcamera/libcamera/base
+Installing /home/hagiopol/Documents/ThinkPad-audit/libcamera/downloads/libcamera/include/libcamera/base/shared_fd.h to /home/hagiopol/.local/opt/thinkpad-libcamera-0.8.0/include/libcamera/libcamera/base
+Installing /home/hagiopol/Documents/ThinkPad-audit/libcamera/downloads/libcamera/include/libcamera/base/signal.h to /home/hagiopol/.local/opt/thinkpad-libcamera-0.8.0/include/libcamera/libcamera/base
+Installing /home/hagiopol/Documents/ThinkPad-audit/libcamera/downloads/libcamera/include/libcamera/base/span.h to /home/hagiopol/.local/opt/thinkpad-libcamera-0.8.0/include/libcamera/libcamera/base
+Installing /home/hagiopol/Documents/ThinkPad-audit/libcamera/downloads/libcamera/include/libcamera/base/unique_fd.h to /home/hagiopol/.local/opt/thinkpad-libcamera-0.8.0/include/libcamera/libcamera/base
+Installing /home/hagiopol/Documents/ThinkPad-audit/libcamera/downloads/libcamera/include/libcamera/ipa/ipa_controls.h to /home/hagiopol/.local/opt/thinkpad-libcamera-0.8.0/include/libcamera/libcamera/ipa
+Installing /home/hagiopol/Documents/ThinkPad-audit/libcamera/downloads/libcamera/include/libcamera/ipa/ipa_interface.h to /home/hagiopol/.local/opt/thinkpad-libcamera-0.8.0/include/libcamera/libcamera/ipa
+Installing /home/hagiopol/Documents/ThinkPad-audit/libcamera/downloads/libcamera/include/libcamera/ipa/ipa_module_info.h to /home/hagiopol/.local/opt/thinkpad-libcamera-0.8.0/include/libcamera/libcamera/ipa
+Installing /home/hagiopol/Documents/ThinkPad-audit/libcamera/downloads/libcamera/include/libcamera/camera.h to /home/hagiopol/.local/opt/thinkpad-libcamera-0.8.0/include/libcamera/libcamera
+Installing /home/hagiopol/Documents/ThinkPad-audit/libcamera/downloads/libcamera/include/libcamera/camera_manager.h to /home/hagiopol/.local/opt/thinkpad-libcamera-0.8.0/include/libcamera/libcamera
+Installing /home/hagiopol/Documents/ThinkPad-audit/libcamera/downloads/libcamera/include/libcamera/color_space.h to /home/hagiopol/.local/opt/thinkpad-libcamera-0.8.0/include/libcamera/libcamera
+Installing /home/hagiopol/Documents/ThinkPad-audit/libcamera/downloads/libcamera/include/libcamera/controls.h to /home/hagiopol/.local/opt/thinkpad-libcamera-0.8.0/include/libcamera/libcamera
+Installing /home/hagiopol/Documents/ThinkPad-audit/libcamera/downloads/libcamera/include/libcamera/fence.h to /home/hagiopol/.local/opt/thinkpad-libcamera-0.8.0/include/libcamera/libcamera
+Installing /home/hagiopol/Documents/ThinkPad-audit/libcamera/downloads/libcamera/include/libcamera/framebuffer.h to /home/hagiopol/.local/opt/thinkpad-libcamera-0.8.0/include/libcamera/libcamera
+Installing /home/hagiopol/Documents/ThinkPad-audit/libcamera/downloads/libcamera/include/libcamera/framebuffer_allocator.h to /home/hagiopol/.local/opt/thinkpad-libcamera-0.8.0/include/libcamera/libcamera
+Installing /home/hagiopol/Documents/ThinkPad-audit/libcamera/downloads/libcamera/include/libcamera/geometry.h to /home/hagiopol/.local/opt/thinkpad-libcamera-0.8.0/include/libcamera/libcamera
+Installing /home/hagiopol/Documents/ThinkPad-audit/libcamera/downloads/libcamera/include/libcamera/logging.h to /home/hagiopol/.local/opt/thinkpad-libcamera-0.8.0/include/libcamera/libcamera
+Installing /home/hagiopol/Documents/ThinkPad-audit/libcamera/downloads/libcamera/include/libcamera/orientation.h to /home/hagiopol/.local/opt/thinkpad-libcamera-0.8.0/include/libcamera/libcamera
+Installing /home/hagiopol/Documents/ThinkPad-audit/libcamera/downloads/libcamera/include/libcamera/pixel_format.h to /home/hagiopol/.local/opt/thinkpad-libcamera-0.8.0/include/libcamera/libcamera
+Installing /home/hagiopol/Documents/ThinkPad-audit/libcamera/downloads/libcamera/include/libcamera/request.h to /home/hagiopol/.local/opt/thinkpad-libcamera-0.8.0/include/libcamera/libcamera
+Installing /home/hagiopol/Documents/ThinkPad-audit/libcamera/downloads/libcamera/include/libcamera/stream.h to /home/hagiopol/.local/opt/thinkpad-libcamera-0.8.0/include/libcamera/libcamera
+Installing /home/hagiopol/Documents/ThinkPad-audit/libcamera/downloads/libcamera/include/libcamera/transform.h to /home/hagiopol/.local/opt/thinkpad-libcamera-0.8.0/include/libcamera/libcamera
+Installing /home/hagiopol/Documents/ThinkPad-audit/libcamera/downloads/libcamera/utils/libcamera-bug-report to /home/hagiopol/.local/opt/thinkpad-libcamera-0.8.0/bin
+Installing /home/hagiopol/Documents/ThinkPad-audit/libcamera/build/include/libcamera/version.h to /home/hagiopol/.local/opt/thinkpad-libcamera-0.8.0/include/libcamera/libcamera
+Installing /home/hagiopol/Documents/ThinkPad-audit/libcamera/build/meson-private/libcamera-base.pc to /home/hagiopol/.local/opt/thinkpad-libcamera-0.8.0/lib/pkgconfig
+Installing /home/hagiopol/Documents/ThinkPad-audit/libcamera/build/meson-private/libcamera.pc to /home/hagiopol/.local/opt/thinkpad-libcamera-0.8.0/lib/pkgconfig
+Installing /home/hagiopol/Documents/ThinkPad-audit/libcamera/downloads/libcamera/src/ipa/softisp/data/uncalibrated.yaml to /home/hagiopol/.local/opt/thinkpad-libcamera-0.8.0/share/libcamera/ipa/softisp
+Installing symlink pointing to libcamera-base.so.0.8.0 to /home/hagiopol/.local/opt/thinkpad-libcamera-0.8.0/lib/libcamera-base.so.0.8
+Installing symlink pointing to libcamera-base.so.0.8 to /home/hagiopol/.local/opt/thinkpad-libcamera-0.8.0/lib/libcamera-base.so
+Installing symlink pointing to libcamera.so.0.8.0 to /home/hagiopol/.local/opt/thinkpad-libcamera-0.8.0/lib/libcamera.so.0.8
+Installing symlink pointing to libcamera.so.0.8 to /home/hagiopol/.local/opt/thinkpad-libcamera-0.8.0/lib/libcamera.so
+Running custom install script '/home/hagiopol/Documents/ThinkPad-audit/libcamera/downloads/libcamera/src/ipa/ipa-sign-install.sh /home/hagiopol/Documents/ThinkPad-audit/libcamera/build/src/ipa-priv-key.pem lib/libcamera/ipa/ipa_softisp.so'

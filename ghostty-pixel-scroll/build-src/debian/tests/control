@@ -1,0 +1,27 @@
+Test-Command: ghostty --version
+Depends: @
+Features: test-name=check-version
+
+Test-Command: man -w ghostty
+Depends: @
+Features: test-name=verify-man-page-exists
+
+Test-Command: desktop-file-validate /usr/share/applications/com.mitchellh.ghostty.desktop
+Features: test-name=validate-desktop-file
+Depends: @, desktop-file-utils
+
+Test-Command: xvfb-run -a ghostty -e ls /root
+Features: test-name=run-command
+Depends: @, xvfb
+Restrictions: needs-root allow-stderr
+
+Test-Command: debian/tests/shell-integration-features
+Features: test-name=shell-integration-features
+Depends: @, xvfb
+Restrictions: allow-stderr
+
+Test-Command: debian/tests/check-version-without-avx
+Features: test-name=check-version-without-avx
+Depends: @, qemu-user, cpu-checker
+Architecture: amd64
+Restrictions: allow-stderr, skippable

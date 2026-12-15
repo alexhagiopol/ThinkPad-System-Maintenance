@@ -1,0 +1,4 @@
+[D-BUS Service]
+Name=com.mitchellh.ghostty
+SystemdService=app-com.mitchellh.ghostty.service
+Exec=/home/hagiopol/projects/ThinkPad-System-Maintenance/ghostty-pixel-scroll/vscode-input-build/bin/ghostty --gtk-single-instance=true --initial-window=false

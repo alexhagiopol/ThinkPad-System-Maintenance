@@ -1,0 +1,9 @@
+[submodule "libcamera"]
+	path = libcamera/downloads/libcamera
+	url = https://gitlab.freedesktop.org/camera/libcamera.git
+[submodule "pipewire"]
+	path = libcamera/downloads/pipewire
+	url = https://gitlab.freedesktop.org/pipewire/pipewire.git
+[submodule "ghostty-pixel-scroll-fork"]
+	path = ghostty-pixel-scroll/inputs/fork
+	url = https://github.com/parkers0405/ghostty-pixel-scroll.git

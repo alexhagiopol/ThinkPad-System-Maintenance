@@ -1,0 +1,14 @@
+.{
+    .name = .breakpad,
+    .version = "0.1.0",
+    .fingerprint = 0xfe9f9e4c76d5f962,
+    .paths = .{""},
+    .dependencies = .{
+        .breakpad = .{
+            .path = "../../zig-vendor/breakpad-N-V-__8AALw2uwF_03u4JRkZwRLc3Y9hakkYV7NKRR9-RIZJ",
+            .lazy = true,
+        },
+
+        .apple_sdk = .{ .path = "../apple-sdk" },
+    },
+}

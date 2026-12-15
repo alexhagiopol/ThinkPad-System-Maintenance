@@ -1,0 +1,18 @@
+%YAML 1.1
+---
+# X1 Carbon Gen 14, IMX471. Initial values from the CC0 tuning data at
+# https://github.com/ocewers/x1c14-camera-imx471/blob/main/tuning/imx471.yaml
+# Use automatic black-level measurement and white balance before correction.
+version: 1
+algorithms:
+  - BlackLevel:
+  - Awb:
+  - Ccm:
+      ccms:
+        - ct: 6500
+          ccm: [1.21, 0.0, 0.0,
+                0.0, 1.0, 0.0,
+                0.0, 0.0, 1.26]
+  - Adjust:
+  - Agc:
+...

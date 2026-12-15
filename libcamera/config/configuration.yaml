@@ -1,0 +1,8 @@
+%YAML 1.1
+---
+version: 1
+configuration:
+  ipa:
+    config_paths:
+      - "/home/hagiopol/.config/libcamera/ipa"
+...

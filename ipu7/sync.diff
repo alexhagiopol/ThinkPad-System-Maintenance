@@ -1,0 +1,55 @@
+--- original.c	2026-12-12 19:11:45.141580026 -0500
++++ src/ipu7-isys-queue.c	2026-12-12 19:11:45.155164471 -0500
+@@ -38,6 +38,20 @@
+ 		vb2_buffer_to_ipu7_isys_video_buffer(vvb);
+ 	int ret;
+ 
++	{
++		struct scatterlist *entry;
++		unsigned int index;
++
++		if (!sg || !sg->sgl || !sg->orig_nents)
++			return -EINVAL;
++		for_each_sg(sg->sgl, entry, sg->orig_nents, index) {
++			struct page *p = sg_page(entry);
++
++			if (!p || PageHighMem(p))
++				return -EFAULT;
++		}
++	}
++
+ 	ret = ipu7_dma_map_sgtable(isys->adev, sg, DMA_TO_DEVICE, 0);
+ 	if (ret)
+ 		return ret;
+@@ -82,6 +96,15 @@
+ 	return 0;
+ }
+ 
++
++/* Keep both CPU-to-device and device-to-CPU handoffs coherent. */
++static void x1_capture_sync(struct vb2_buffer *buffer)
++{
++	struct ipu7_isys *owner = vb2_get_drv_priv(buffer->vb2_queue);
++
++	ipu7_dma_sync_sgtable(owner->adev, vb2_dma_sg_plane_desc(buffer, 0));
++}
++
+ static int ipu7_isys_buf_prepare(struct vb2_buffer *vb)
+ {
+ 	struct ipu7_isys_queue *aq = vb2_queue_to_isys_queue(vb->vb2_queue);
+@@ -99,6 +122,7 @@
+ 	dev_dbg(dev, "buffer: %s: bytesperline %u, height %u\n",
+ 		av->vdev.name, bytesperline, height);
+ 	vb2_set_plane_payload(vb, 0, bytesperline * height);
++	x1_capture_sync(vb);
+ 
+ 	return 0;
+ }
+@@ -790,6 +814,7 @@
+ 	.queue_setup = ipu7_isys_queue_setup,
+ 	.buf_init = ipu7_isys_buf_init,
+ 	.buf_prepare = ipu7_isys_buf_prepare,
++	.buf_finish = x1_capture_sync,
+ 	.buf_cleanup = ipu7_isys_buf_cleanup,
+ 	.start_streaming = start_streaming,
+ 	.stop_streaming = stop_streaming,

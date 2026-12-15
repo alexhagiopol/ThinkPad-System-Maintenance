@@ -1,0 +1,119 @@
+test
++- run test ghostty-test
+   +- compile test ghostty-test Debug native-native failure
+error: warning(link): unexpected LLD stderr:
+ld.lld: warning: .zig-cache/o/65bdbb9e899848a3b88398b2c4d3e001/libdcimgui.a: archive member '/usr/lib/x86_64-linux-gnu/libfreetype.so' is neither ET_REL nor LLVM bitcode
+ld.lld: warning: .zig-cache/o/65bdbb9e899848a3b88398b2c4d3e001/libdcimgui.a: archive member '/usr/lib/x86_64-linux-gnu/libfreetype.so' is neither ET_REL nor LLVM bitcode
+
+
+
+Build Summary: 69/69 steps succeeded; 68/68 tests passed
+test success
++- run test ghostty-test 68 passed 63ms MaxRSS:38M
+   +- compile test ghostty-test Debug native-native success 18s MaxRSS:1G
+      +- WriteFile helpgen.zig success
+      |  +- run exe helpgen success 1s MaxRSS:7M
+      |     +- compile exe helpgen Debug native success 2s MaxRSS:237M
+      |        +- options cached
+      +- WriteFile props.zig success
+      |  +- run exe props-unigen success 541ms MaxRSS:8M
+      |  |  +- compile exe props-unigen Debug native success 3s MaxRSS:256M
+      |  |     +- run exe uucode_build_tables (tables.zig) success 1s MaxRSS:163M
+      |  |        +- compile exe uucode_build_tables Debug native success 9s MaxRSS:286M
+      |  +- run exe symbols-unigen success 324ms MaxRSS:8M
+      |     +- compile exe symbols-unigen Debug native success 2s MaxRSS:253M
+      |        +- run exe uucode_build_tables (tables.zig) (+1 more reused dependencies)
+      +- WriteFile props.zig (+2 more reused dependencies)
+      +- WriteFile framedata.compressed success
+      |  +- run exe framegen (framedata.compressed) success 48ms MaxRSS:7M
+      |     +- compile exe framegen Debug native success 485ms MaxRSS:117M
+      +- WriteFile  cached
+      +- compile lib oniguruma Debug native-native success 3s MaxRSS:174M
+      |  +- configure cmake header dependency to config.h cached
+      +- WriteFile  cached
+      +- compile lib glslang Debug native-native success 17s MaxRSS:382M
+      +- WriteFile  cached
+      +- compile lib spirv_cross Debug native-native success 19s MaxRSS:547M
+      +- WriteFile  cached
+      +- compile lib simdutf Debug native-native success 11s MaxRSS:372M
+      +- WriteFile hwy cached
+      +- compile lib highway Debug native-native success 12s MaxRSS:461M
+      +- WriteFile  cached
+      +- compile lib utfcpp Debug native-native success 204ms MaxRSS:107M
+      +- WriteFile  cached
+      +- compile lib dcimgui Debug native-native success 7s MaxRSS:356M
+      +- run glib-compile-resources (ghostty_resources.h) success 93ms MaxRSS:9M
+      |  +- run exe generate_gresource_xml success 78ms MaxRSS:8M
+      |     +- compile exe generate_gresource_xml Debug native success 1s MaxRSS:173M
+      |     +- run exe gtk_blueprint_compiler (1.0/clipboard-confirmation-dialog.ui) success 1s MaxRSS:42M
+      |     |  +- compile exe gtk_blueprint_compiler Debug native success 1s MaxRSS:212M
+      |     +- run exe gtk_blueprint_compiler (1.4/clipboard-confirmation-dialog.ui) success 989ms MaxRSS:43M
+      |     |  +- compile exe gtk_blueprint_compiler Debug native (reused)
+      |     +- run exe gtk_blueprint_compiler (1.2/close-confirmation-dialog.ui) success 669ms MaxRSS:41M
+      |     |  +- compile exe gtk_blueprint_compiler Debug native (reused)
+      |     +- run exe gtk_blueprint_compiler (1.2/config-errors-dialog.ui) success 1s MaxRSS:42M
+      |     |  +- compile exe gtk_blueprint_compiler Debug native (reused)
+      |     +- run exe gtk_blueprint_compiler (1.2/debug-warning.ui) success 980ms MaxRSS:41M
+      |     |  +- compile exe gtk_blueprint_compiler Debug native (reused)
+      |     +- run exe gtk_blueprint_compiler (1.3/debug-warning.ui) success 860ms MaxRSS:42M
+      |     |  +- compile exe gtk_blueprint_compiler Debug native (reused)
+      |     +- run exe gtk_blueprint_compiler (1.5/imgui-widget.ui) success 702ms MaxRSS:44M
+      |     |  +- compile exe gtk_blueprint_compiler Debug native (reused)
+      |     +- run exe gtk_blueprint_compiler (1.5/inspector-widget.ui) success 510ms MaxRSS:41M
+      |     |  +- compile exe gtk_blueprint_compiler Debug native (reused)
+      |     +- run exe gtk_blueprint_compiler (1.5/inspector-window.ui) success 543ms MaxRSS:43M
+      |     |  +- compile exe gtk_blueprint_compiler Debug native (reused)
+      |     +- run exe gtk_blueprint_compiler (1.2/resize-overlay.ui) success 1s MaxRSS:42M
+      |     |  +- compile exe gtk_blueprint_compiler Debug native (reused)
+      |     +- run exe gtk_blueprint_compiler (1.2/search-overlay.ui) success 1s MaxRSS:44M
+      |     |  +- compile exe gtk_blueprint_compiler Debug native (reused)
+      |     +- run exe gtk_blueprint_compiler (1.2/key-state-overlay.ui) success 430ms MaxRSS:43M
+      |     |  +- compile exe gtk_blueprint_compiler Debug native (reused)
+      |     +- run exe gtk_blueprint_compiler (1.5/split-tree.ui) success 1s MaxRSS:42M
+      |     |  +- compile exe gtk_blueprint_compiler Debug native (reused)
+      |     +- run exe gtk_blueprint_compiler (1.5/split-tree-split.ui) success 1s MaxRSS:42M
+      |     |  +- compile exe gtk_blueprint_compiler Debug native (reused)
+      |     +- run exe gtk_blueprint_compiler (1.2/surface.ui) success 1s MaxRSS:46M
+      |     |  +- compile exe gtk_blueprint_compiler Debug native (reused)
+      |     +- run exe gtk_blueprint_compiler (1.5/surface-scrolled-window.ui) success 1s MaxRSS:42M
+      |     |  +- compile exe gtk_blueprint_compiler Debug native (reused)
+      |     +- run exe gtk_blueprint_compiler (1.3/surface-child-exited.ui) success 1s MaxRSS:42M
+      |     |  +- compile exe gtk_blueprint_compiler Debug native (reused)
+      |     +- run exe gtk_blueprint_compiler (1.5/tab.ui) success 532ms MaxRSS:41M
+      |     |  +- compile exe gtk_blueprint_compiler Debug native (reused)
+      |     +- run exe gtk_blueprint_compiler (1.5/title-dialog.ui) success 1s MaxRSS:42M
+      |     |  +- compile exe gtk_blueprint_compiler Debug native (reused)
+      |     +- run exe gtk_blueprint_compiler (1.5/window.ui) success 2s MaxRSS:45M
+      |     |  +- compile exe gtk_blueprint_compiler Debug native (reused)
+      |     +- run exe gtk_blueprint_compiler (1.5/command-palette.ui) success 2s MaxRSS:116M
+      |        +- compile exe gtk_blueprint_compiler Debug native (reused)
+      +- compile lib oniguruma Debug native-native (+1 more reused dependencies)
+      +- compile lib glslang Debug native-native (reused)
+      +- compile lib spirv_cross Debug native-native (reused)
+      +- compile lib simdutf Debug native-native (reused)
+      +- compile lib highway Debug native-native (reused)
+      +- compile lib utfcpp Debug native-native (reused)
+      +- compile lib dcimgui Debug native-native (reused)
+      +- run glib-compile-resources (ghostty_resources.c) success 258ms MaxRSS:11M
+      |  +- run exe generate_gresource_xml (+22 more reused dependencies)
+      +- options cached
+      +- options cached
+      +- WriteFile  (reused)
+      +- compile lib dcimgui Debug native-native (reused)
+      +- compile lib dcimgui Debug native-native (reused)
+      +- run exe zig-wayland-scanner (wayland.zig) success 824ms MaxRSS:7M
+      |  +- compile exe zig-wayland-scanner Debug native success 2s MaxRSS:188M
+      +- WriteFile helpgen.zig (+1 more reused dependencies)
+      +- WriteFile props.zig (+2 more reused dependencies)
+      +- WriteFile props.zig (+2 more reused dependencies)
+      +- WriteFile framedata.compressed (+1 more reused dependencies)
+      +- translate-c success 94ms MaxRSS:105M
+      +- options cached
+      +- options cached
+      +- run exe uucode_build_tables (tables.zig) (+1 more reused dependencies)
+      +- options cached
+      +- run exe uucode_build_tables (tables.zig) success 1s MaxRSS:272M
+      |  +- compile exe uucode_build_tables Debug native success 4s MaxRSS:272M
+      |     +- WriteFile build_config2.zig cached
+      +- WriteFile build_config2.zig (reused)
+

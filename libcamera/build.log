@@ -1,0 +1,177 @@
+ninja: Entering directory `build'
+[1/173] Generating src/ipa-priv-key with a custom command
+....+.+............+.....+.+....................+.+......+.....+....+...+...+........+.........+.......+...+..+.+..+.......+......+...+.........+......+.........+..+...+.+.........+...+..+......+.+...+++++++++++++++++++++++++++++++++++++++*......+.+...........+++++++++++++++++++++++++++++++++++++++*.....+.+..+....+...+........+....+...........+...+.+...+.....+......+.........+.+.....+....+...+.....+.......+..+....+.....+......+.+............+.....+.+............+..+................+.....+......+....+..+....+......+.....+...+....+...+.....+.......+...+...+..+.......+......+..+...+.+...+......+............+...............+........+.+...+.....+.......+.....+......+..........+..+.......+...+......+......+......+...+..+.......+..+.+...............+.....+...+.+.....+.+..+...+.......+..+....+..+.......+..+.............+..+....+.....+.......+.....+.............+......+.....+....+......+...+..+..........+......+...+.........+.....+...............+......+.+...+.....+...+..................+.+.....+......+...+......+.+..............+................+..+.+..+.........+......+..................+......+...............+...+..........+...+..+......+.+...+........+.........+....+..+....+........+................+......+...+...........+.+.....+....+.........+..+...+.......+..................+..+...............+......+...+....+.....+.+.....+.+...+...+........+............+....+...+.....+...+.........+..................+...+....+........+.+..+....+......+.......................+......+...+.+..++++++
+......+..+......+..........+++++++++++++++++++++++++++++++++++++++*..+......+..+.+.....+......+.........+......+++++++++++++++++++++++++++++++++++++++*.......+........+....+.....+.+.........+........+...+....+........+....+...+..+....+...........+.........+....+..................+.....+.........+...+.+..+....+...+......+.................+...+....+..+...+.......+........+...+...............+....+...+..+....+.........+...+..+...+.........+...+.+......+.........+..+.............+...........++++++
+[2/173] Generating include/libcamera/formats_h with a custom command
+[3/173] Generating include/libcamera/control_ids_rpi.yaml_h with a custom command (wrapped by meson to set env)
+[4/173] Generating include/libcamera/property_ids_core.yaml_h with a custom command (wrapped by meson to set env)
+[5/173] Compiling C++ object src/libcamera/base/libcamera-base.so.0.8.0.p/flags.cpp.o
+[6/173] Generating utils/codegen/ipc/mojom_templates with a custom command (wrapped by meson to set env)
+[7/173] Generating include/libcamera/ipa/core_mojom_module with a custom command (wrapped by meson to set env)
+[8/173] Compiling C++ object src/libcamera/base/libcamera-base.so.0.8.0.p/class.cpp.o
+[9/173] Generating include/libcamera/ipa/softisp_mojom_module with a custom command (wrapped by meson to set env)
+[10/173] Compiling C++ object src/libcamera/base/libcamera-base.so.0.8.0.p/signal.cpp.o
+[11/173] Compiling C++ object src/libcamera/base/libcamera-base.so.0.8.0.p/bound_method.cpp.o
+[12/173] Compiling C++ object src/libcamera/base/libcamera-base.so.0.8.0.p/shared_fd.cpp.o
+[13/173] Compiling C++ object src/libcamera/base/libcamera-base.so.0.8.0.p/object.cpp.o
+[14/173] Compiling C++ object src/libcamera/base/libcamera-base.so.0.8.0.p/unique_fd.cpp.o
+[15/173] Compiling C++ object src/libcamera/base/libcamera-base.so.0.8.0.p/backtrace.cpp.o
+[16/173] Compiling C++ object src/libcamera/base/libcamera-base.so.0.8.0.p/event_dispatcher.cpp.o
+[17/173] Compiling C++ object src/libcamera/base/libcamera-base.so.0.8.0.p/event_notifier.cpp.o
+[18/173] Compiling C++ object src/libcamera/base/libcamera-base.so.0.8.0.p/event_dispatcher_poll.cpp.o
+[19/173] Compiling C++ object src/libcamera/base/libcamera-base.so.0.8.0.p/file.cpp.o
+[20/173] Compiling C++ object src/libcamera/base/libcamera-base.so.0.8.0.p/mutex.cpp.o
+[21/173] Compiling C++ object src/libcamera/base/libcamera-base.so.0.8.0.p/message.cpp.o
+[22/173] Compiling C++ object src/libcamera/base/libcamera-base.so.0.8.0.p/memfd.cpp.o
+[23/173] Compiling C++ object src/libcamera/base/libcamera-base.so.0.8.0.p/semaphore.cpp.o
+[24/173] Generating include/libcamera/internal/tp_header with a custom command
+[25/173] Generating include/libcamera/ipa/core_ipa_interface_h with a custom command (wrapped by meson to set env)
+[26/173] Generating include/libcamera/ipa/core_ipa_serializer_h with a custom command (wrapped by meson to set env)
+[27/173] Compiling C++ object src/libcamera/base/libcamera-base.so.0.8.0.p/log.cpp.o
+[28/173] Generating include/libcamera/ipa/softisp_ipa_interface_h with a custom command (wrapped by meson to set env)
+[29/173] Generating include/libcamera/ipa/softisp_ipa_serializer_h with a custom command (wrapped by meson to set env)
+[30/173] Generating include/libcamera/gen-header with a custom command
+[31/173] Generating src/libcamera/shaders/gen-shader-headers with a custom command
+[32/173] Generating include/libcamera/ipa/softisp_proxy_h with a custom command (wrapped by meson to set env)
+[33/173] Generating src/libcamera/proxy/softisp_proxy_cpp with a custom command (wrapped by meson to set env)
+[34/173] Compiling C++ object src/libcamera/base/libcamera-base.so.0.8.0.p/timer.cpp.o
+[35/173] Generating src/libcamera/ipa_pub_key_cpp with a custom command
+writing RSA key
+[36/173] Generating src/libcamera/properties_ids_cpp with a custom command (wrapped by meson to set env)
+[37/173] Generating src/libcamera/controls_ids_cpp with a custom command (wrapped by meson to set env)
+[38/173] Generating src/libcamera/version.cpp with a custom command
+[39/173] Compiling C++ object src/libcamera/base/libcamera-base.so.0.8.0.p/thread.cpp.o
+[40/173] Compiling C++ object src/libcamera/base/libcamera-base.so.0.8.0.p/utils.cpp.o
+[41/173] Linking target src/libcamera/base/libcamera-base.so.0.8.0
+[42/173] Generating symbol file src/libcamera/base/libcamera-base.so.0.8.0.p/libcamera-base.so.0.8.0.symbols
+[43/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/meson-generated_.._version.cpp.o
+[44/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/meson-generated_.._property_ids.cpp.o
+[45/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/meson-generated_.._ipa_pub_key.cpp.o
+[46/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/meson-generated_.._control_ids.cpp.o
+[47/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/fence.cpp.o
+[48/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/camera_manager.cpp.o
+[49/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/color_space.cpp.o
+[50/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/controls.cpp.o
+[51/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/meson-generated_.._proxy_softisp_ipa_proxy.cpp.o
+[52/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/camera.cpp.o
+[53/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/framebuffer.cpp.o
+[54/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/orientation.cpp.o
+[55/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/pixel_format.cpp.o
+[56/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/transform.cpp.o
+[57/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/framebuffer_allocator.cpp.o
+[58/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/geometry.cpp.o
+[59/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/bayer_format.cpp.o
+[60/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/camera_controls.cpp.o
+[61/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/byte_stream_buffer.cpp.o
+[62/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/request.cpp.o
+[63/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/control_validator.cpp.o
+[64/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/stream.cpp.o
+[65/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/clock_recovery.cpp.o
+[66/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/camera_lens.cpp.o
+[67/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/debug_controls.cpp.o
+[68/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/converter.cpp.o
+[69/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/control_serializer.cpp.o
+[70/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/delayed_controls.cpp.o
+[71/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/ipa_controls.cpp.o
+[72/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/device_enumerator_sysfs.cpp.o
+[73/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/ipa_interface.cpp.o
+[74/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/dma_buf_allocator.cpp.o
+[75/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/device_enumerator.cpp.o
+[76/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/global_configuration.cpp.o
+[77/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/ipa_data_serializer.cpp.o
+[78/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/formats.cpp.o
+[79/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/ipa_manager.cpp.o
+[80/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/ipa_module.cpp.o
+[81/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/ipc_pipe.cpp.o
+[82/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/ipa_proxy.cpp.o
+[83/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/ipc_pipe_unixsocket.cpp.o
+[84/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/ipc_unixsocket.cpp.o
+[85/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/mapped_framebuffer.cpp.o
+[86/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/matrix.cpp.o
+[87/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/media_object.cpp.o
+[88/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/pub_key.cpp.o
+[89/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/shared_mem_object.cpp.o
+[90/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/media_device.cpp.o
+[91/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/media_pipeline.cpp.o
+[92/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/source_paths.cpp.o
+[93/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/process.cpp.o
+[94/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/sysfs.cpp.o
+[95/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/pipeline_handler.cpp.o
+[96/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/v4l2_pixelformat.cpp.o
+[97/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/v4l2_request.cpp.o
+[98/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/vector.cpp.o
+[99/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/v4l2_device.cpp.o
+[100/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/value_node.cpp.o
+[101/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/yaml_parser.cpp.o
+[102/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/v4l2_videodevice.cpp.o
+[103/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/converter_converter_dw100.cpp.o
+[104/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/converter_converter_dw100_vertexmap.cpp.o
+[105/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/converter_converter_v4l2_m2m.cpp.o
+[106/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/v4l2_subdevice.cpp.o
+[107/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/sensor_camera_sensor.cpp.o
+[108/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/pipeline_uvcvideo_uvcvideo.cpp.o
+[109/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/sensor_camera_sensor_properties.cpp.o
+[110/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/sensor_camera_sensor_legacy.cpp.o
+[111/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/software_isp_benchmark.cpp.o
+[112/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/pipeline_simple_simple.cpp.o
+[113/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/sensor_camera_sensor_raw.cpp.o
+[114/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/software_isp_debayer.cpp.o
+[115/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/software_isp_swstats_cpu.cpp.o
+[116/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/egl.cpp.o
+[117/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/device_enumerator_udev.cpp.o
+[118/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/software_isp_debayer_cpu.cpp.o
+[119/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/software_isp_software_isp.cpp.o
+[120/173] Compiling C++ object src/ipa/libipa/libipa.a.p/agc.cpp.o
+[121/173] Compiling C++ object src/ipa/libipa/libipa.a.p/algorithm.cpp.o
+[122/173] Compiling C++ object src/libcamera/libcamera.so.0.8.0.p/software_isp_debayer_egl.cpp.o
+[123/173] Compiling C++ object src/ipa/libipa/libipa.a.p/agc_msv.cpp.o
+[124/173] Linking target src/libcamera/libcamera.so.0.8.0
+[125/173] Compiling C++ object src/ipa/libipa/libipa.a.p/agc_mean_luminance.cpp.o
+[126/173] Compiling C++ object src/ipa/libipa/libipa.a.p/awb_grey.cpp.o
+[127/173] Compiling C++ object src/ipa/libipa/libipa.a.p/awb_bayes.cpp.o
+[128/173] Compiling C++ object src/ipa/libipa/libipa.a.p/awb.cpp.o
+[129/173] Compiling C++ object src/ipa/libipa/libipa.a.p/ccm.cpp.o
+[130/173] Compiling C++ object src/ipa/libipa/libipa.a.p/colours.cpp.o
+[131/173] Compiling C++ object src/ipa/libipa/libipa.a.p/exposure_mode_helper.cpp.o
+[132/173] Compiling C++ object src/ipa/libipa/libipa.a.p/camera_sensor_helper.cpp.o
+[133/173] Compiling C++ object src/ipa/libipa/libipa.a.p/fc_queue.cpp.o
+[134/173] Compiling C++ object src/ipa/libipa/libipa.a.p/fixedpoint.cpp.o
+[135/173] Compiling C++ object src/ipa/libipa/libipa.a.p/gamma.cpp.o
+[136/173] Compiling C++ object src/ipa/libipa/libipa.a.p/histogram.cpp.o
+[137/173] Compiling C++ object src/ipa/libipa/libipa.a.p/interpolator.cpp.o
+[138/173] Compiling C++ object src/ipa/libipa/libipa.a.p/lsc_base.cpp.o
+[139/173] Compiling C++ object src/ipa/libipa/libipa.a.p/lsc.cpp.o
+[140/173] Compiling C++ object src/ipa/libipa/libipa.a.p/lsc_polynomial.cpp.o
+[141/173] Compiling C++ object src/ipa/libipa/libipa.a.p/lsc_table.cpp.o
+[142/173] Compiling C++ object src/ipa/libipa/libipa.a.p/module.cpp.o
+[143/173] Generating symbol file src/libcamera/libcamera.so.0.8.0.p/libcamera.so.0.8.0.symbols
+[144/173] Compiling C++ object src/ipa/libipa/libipa.a.p/lux.cpp.o
+[145/173] Generating src/libcamera/proxy/worker/softisp_proxy_worker with a custom command (wrapped by meson to set env)
+[146/173] Compiling C++ object src/ipa/libipa/libipa.a.p/quantized.cpp.o
+[147/173] Compiling C++ object src/ipa/libipa/libipa.a.p/pwl.cpp.o
+[148/173] Compiling C++ object src/ipa/libipa/libipa.a.p/v4l2_params.cpp.o
+[149/173] Compiling C++ object src/ipa/libipa/libipa.a.p/v4l2_stats.cpp.o
+[150/173] Linking static target src/ipa/libipa/libipa.a
+[151/173] Compiling C++ object src/ipa/softisp/ipa_softisp.so.p/ipa_context.cpp.o
+[152/173] Compiling C++ object src/ipa/softisp/ipa_softisp.so.p/algorithms_adjust.cpp.o
+[153/173] Compiling C++ object src/ipa/softisp/ipa_softisp.so.p/algorithms_agc.cpp.o
+[154/173] Compiling C++ object src/ipa/softisp/ipa_softisp.so.p/algorithms_awb.cpp.o
+[155/173] Compiling C object utils/ipu3/ipu3-unpack.p/ipu3-unpack.c.o
+[156/173] Compiling C object utils/ipu3/ipu3-pack.p/ipu3-pack.c.o
+[157/173] Compiling C++ object src/ipa/softisp/ipa_softisp.so.p/algorithms_blc.cpp.o
+[158/173] Compiling C++ object src/apps/common/libapps.a.p/image.cpp.o
+[159/173] Compiling C++ object src/ipa/softisp/ipa_softisp.so.p/algorithms_ccm.cpp.o
+[160/173] Compiling C++ object src/ipa/softisp/ipa_softisp.so.p/softisp.cpp.o
+[161/173] Compiling C++ object src/apps/common/libapps.a.p/ppm_writer.cpp.o
+[162/173] Linking target utils/ipu3/ipu3-pack
+[163/173] Linking target utils/ipu3/ipu3-unpack
+[164/173] Compiling C++ object src/ipa/softisp/ipa_softisp.so.p/algorithms_lsc.cpp.o
+[165/173] Compiling C++ object src/apps/common/libapps.a.p/stream_options.cpp.o
+[166/173] Linking target src/ipa/softisp/ipa_softisp.so
+[167/173] Generating src/ipa/softisp/ipa_softisp.so.sign with a custom command
+[168/173] Compiling C++ object src/apps/ipa-verify/ipa_verify.p/main.cpp.o
+[169/173] Linking target src/apps/ipa-verify/ipa_verify
+[170/173] Compiling C++ object src/apps/common/libapps.a.p/options.cpp.o
+[171/173] Linking static target src/apps/common/libapps.a
+[172/173] Compiling C++ object src/libcamera/proxy/worker/softisp_ipa_proxy.p/meson-generated_.._softisp_ipa_proxy_worker.cpp.o
+[173/173] Linking target src/libcamera/proxy/worker/softisp_ipa_proxy

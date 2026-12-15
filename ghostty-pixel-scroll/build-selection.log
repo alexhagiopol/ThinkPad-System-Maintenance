@@ -1,0 +1,8 @@
+install
++- install ghostty
+   +- compile exe ghostty ReleaseFast native-native failure
+error: warning(link): unexpected LLD stderr:
+ld.lld: warning: .zig-cache/o/42b9c4624608b667767ffde506f547ad/libdcimgui.a: archive member '/usr/lib/x86_64-linux-gnu/libfreetype.so' is neither ET_REL nor LLVM bitcode
+ld.lld: warning: .zig-cache/o/42b9c4624608b667767ffde506f547ad/libdcimgui.a: archive member '/usr/lib/x86_64-linux-gnu/libfreetype.so' is neither ET_REL nor LLVM bitcode
+
+
