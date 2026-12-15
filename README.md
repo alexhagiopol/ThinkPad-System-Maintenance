@@ -1,5 +1,13 @@
 # ThinkPad system maintenance
 
+## What’s customized on this ThinkPad
+
+- **Terminal and Codex.** Ubuntu opens a patched Ghostty with smooth touchpad scrolling, even with text selected, and the dark Catppuccin Mocha theme. Codex starts in inline mode so its transcript scrolls smoothly in Ghostty.
+- **Desktop shortcuts.** The Copilot key opens Activities Overview, just like the Windows key. Ctrl+Left and Ctrl+Right switch workspaces.
+- **VS Code.** Built-in AI features are disabled, the right sidebar starts hidden, and Ctrl+Shift+C copies text.
+- **Brave.** Private and Tor windows are disabled, and the browser policy installs LeechBlock NG.
+- **Camera.** A signed IPU7 driver patch fixes capture on the matching kernel. libcamera 0.8.0 and a custom color and exposure profile handle image processing in PipeWire.
+
 This project holds the configuration and build sources for the ThinkPad’s customizations. See [the original audit](audit.md) for the initial hardware checks.
 
 | Area | Edit or maintain here | How it takes effect |
@@ -43,24 +51,67 @@ git submodule status --recursive
 
 If the parent repo is already cloned, run `git submodule update --init --recursive`. The parent records specific revisions of libcamera, PipeWire, and the reference Ghostty fork. A leading space in `git submodule status` indicates that the checked-out revision matches the recorded commit.
 
-### 2. Restore the desktop and terminal settings
+### 2. Restore Ghostty, Codex, and VS Code
 
-Install the [official Codex CLI](https://developers.openai.com/codex/cli) using its standalone installer. The project’s Codex launcher expects `~/.codex/packages/standalone/current/bin/codex`. Install [VS Code](https://code.visualstudio.com/docs/setup/linux) and [Brave](https://brave.com/linux/) from their official Ubuntu packages if you use them.
+Install the [standalone Codex CLI](https://developers.openai.com/codex/cli) and the [Ubuntu package for VS Code](https://code.visualstudio.com/docs/setup/linux). The Codex wrapper expects the standalone binary at `~/.codex/packages/standalone/current/bin/codex`.
 
-From a terminal in your GNOME session, run:
+From the project directory, run the link installer once. It saves any files it replaces under `~/.thinkpad-settings-backup.*`.
 
 ```bash
-cd ~/projects/ThinkPad-System-Maintenance
 bash desktop/restore-links.sh --apply
-bash desktop/gnome-settings.sh --apply
-ghostty +validate-config
-xdg-terminal-exec --print-cmd
-codex --version
+bash desktop/restore-links.sh --check
 ```
 
-The link installer saves replaced local files under a separate `~/.thinkpad-settings-backup.*` directory. The committed Ghostty build selected by `current` is the previously working Linux x86-64 build. **Ctrl+Alt+T** and the `ghostty` command should open it. Keep Ubuntu’s Ghostty package installed for updates and fallback. See the [Ghostty rebuild notes](ghostty-pixel-scroll/README.md) to rebuild from source or update the patch. [Ubuntu’s default terminal documentation](https://ubuntu.com/desktop/docs/en/26.04/how-to/change-the-default-terminal/)
+The script links Ghostty’s command, desktop entry, theme config, and Ubuntu’s default-terminal preference to the project. It also links the Codex launcher and VS Code settings. If a shell was open before installation, run `hash -r` in Bash so it looks up the commands again.
 
-Restore the optional Brave policy after installing Brave, then quit and reopen the browser. The file disables private windows and installs LeechBlock NG. Set up your blocking schedules separately.
+**Ghostty.** The committed build selected by `ghostty-pixel-scroll/current` includes the touchpad scroll patch and the fix for completed text selections. The linked config selects Catppuccin Mocha. Verify the launch paths, then open a new window with **Ctrl+Alt+T**. Run `seq 200`, highlight some lines, release the mouse button, and scroll with two fingers. [Ubuntu’s default terminal documentation](https://ubuntu.com/desktop/docs/en/26.04/how-to/change-the-default-terminal/)
+
+```bash
+command -v ghostty
+xdg-terminal-exec --print-cmd
+ghostty +validate-config
+ghostty +show-config | grep '^theme ='
+```
+
+To rebuild the same patched version from the committed source, use the matching Ubuntu build dependencies and run the following. The checkout under `build-src` already has both scroll patches applied. Keep the previous build until the new one passes the touchpad check.
+
+```bash
+cd ghostty-pixel-scroll
+sudo apt-get --no-install-recommends --no-remove build-dep \
+  "$PWD/inputs/ghostty_1.3.0~us1-0ubuntu1.2.dsc"
+(
+  cd build-src
+  ZIG_GLOBAL_CACHE_DIR="$PWD/debian/zig-cache" zig0.15 build \
+    -Dcpu=baseline -Doptimize=ReleaseFast -Dpie=true \
+    -fsys=freetype -fsys=harfbuzz -fsys=fontconfig -fsys=libpng -fsys=zlib \
+    --prefix "$PWD/../recovery-build"
+)
+GHOSTTY_RESOURCES_DIR="$PWD/recovery-build/share/ghostty" \
+  "$PWD/recovery-build/bin/ghostty" --gtk-single-instance=false \
+  --class=com.mitchellh.ghostty.PixelScrollTest
+# After the test passes, select the build and reopen Ghostty.
+ln -sfnT recovery-build current
+cd ..
+```
+
+For a later Ubuntu Ghostty revision, see the [patch and rebuild notes](ghostty-pixel-scroll/README.md). Ubuntu’s packaged build remains available at `/usr/bin/ghostty`.
+
+**Codex.** The linked `codex-inline.sh` passes `tui.alternate_screen="never"` to the official binary. Open a new Ghostty window, run `codex`, and verify that the transcript scrolls like shell history. To continue an existing thread in inline mode, exit it and use `codex resume --last` from the same directory.
+
+**VS Code.** Open a new window after linking the settings. Check that the right sidebar starts hidden and Copilot Chat is disabled. Select some text in an editor and press **Ctrl+Shift+C**. It should copy the text without opening a separate terminal. The linked [settings](desktop/vscode/settings.json) and [keybindings](desktop/vscode/keybindings.json) record the exact changes.
+
+### 3. Restore GNOME keyboard shortcuts
+
+Run the settings script in a terminal in your GNOME session. It binds the Copilot key to Activities Overview and **Ctrl+Left** and **Ctrl+Right** to workspace switching. The Copilot binding uses the keycode verified on this ThinkPad model. Press Copilot and the Windows key separately to check that each opens the overview, then test both workspace shortcuts.
+
+```bash
+bash desktop/gnome-settings.sh --apply
+bash desktop/gnome-settings.sh --check
+```
+
+### 4. Restore Brave’s private-window policy and LeechBlock
+
+Install [Brave’s official Ubuntu package](https://brave.com/linux/) and apply the policy. Quit and reopen Brave. In `brave://policy`, verify that `IncognitoModeAvailability` is `1` and `TorDisabled` is `true`. In `brave://extensions`, verify that **LeechBlock NG** is installed. Restore or set up your blocking schedules separately. [Brave’s Linux policy documentation](https://support.brave.app/hc/en-us/articles/360039248271-Group-Policy)
 
 ```bash
 sudo install -D -m 0644 desktop/brave/private-windows-and-leechblock.json \
@@ -69,7 +120,7 @@ sudo install -D -m 0644 desktop/brave/private-windows-and-leechblock.json \
 
 For other apps used on the original workstation, use the official installation guides for [1Password](https://support.1password.com/install-linux/), [Proton VPN](https://protonvpn.com/support/linux-vpn-debian-ubuntu), and [RapidRAW](https://www.getrapidraw.com/docs/getting-started/installation). Ubuntu packages `lollypop` and `vlc` are available through APT. If you install Flatpak for the first time during the current GNOME session, sign out and back in so GNOME can discover its launchers.
 
-### 3. Test the stock graphics and camera setup
+### 5. Restore camera capture
 
 ```bash
 cd ~/projects/ThinkPad-System-Maintenance
@@ -77,11 +128,11 @@ bash gpu-camera.sh --simulate
 bash gpu-camera.sh --check
 ```
 
-Review the simulation before running the script in install mode. It checks the original machine type and hardware IDs and limits package changes. On a system that fails those checks, use current Ubuntu packages for the actual hardware. Test GNOME Camera before adding a custom module.
+If the simulation passes and shows missing capture packages, run `bash gpu-camera.sh install`. The script checks the machine type and hardware IDs before installing. If those checks fail, use the Ubuntu packages for the actual hardware. Open GNOME Camera to test stock capture. The desktop link installer also restored the WirePlumber login timing override.
 
-If the same camera fault is present and the machine is running **exactly `7.0.0-48-generic`**, follow the [IPU7 driver guide](ipu7/README.txt). The script checks the stock module revision and Secure Boot state, verifies the shipped signature, and walks you through MOK enrollment and module selection. The original signing key was discarded. For any newer kernel, test the stock driver and leave the old override unused. [Ubuntu Secure Boot documentation](https://documentation.ubuntu.com/security/security-features/platform-protections/secure-boot/)
+If the same camera fault is present and the machine is running **exactly `7.0.0-48-generic`**, follow the [IPU7 driver guide](ipu7/README.txt). Run `bash ipu7/repair.sh` from your desktop terminal and follow the enrollment prompts. After enrolling the certificate and rebooting, run the installer again to install the override, then reboot and run `bash ipu7/repair.sh --check`. The script checks the stock module revision and Secure Boot state and verifies the shipped signature. The original signing key was discarded. For any newer kernel, test the stock driver and leave the old override unused. [Ubuntu Secure Boot documentation](https://documentation.ubuntu.com/security/security-features/platform-protections/secure-boot/)
 
-### 4. Rebuild the optional camera image processor
+### 6. Restore camera processing and tuning
 
 These steps restore the saved 0.8.0 camera pipeline for **PipeWire 1.6.2**. Check `pipewire --version` first. If the installed minor version differs, use the stock camera pipeline until the plugin has been rebuilt and tested against that PipeWire version.
 
@@ -99,9 +150,9 @@ install -D -m 0600 libcamera/tuning/brighter.yaml \
   ~/.config/libcamera/ipa/softisp/imx471.yaml
 ```
 
-Close camera apps and calls, then run `bash libcamera/switch.sh enable`. The PipeWire restart briefly interrupts audio. Verify the feed in GNOME Camera. Use `bash libcamera/switch.sh rollback` to return to Ubuntu’s camera plugin. The rebuilt installation has its own checksum manifest because the original binaries were built on a different install.
+The `brighter.yaml` file restores the accepted color and exposure settings. Close camera apps and calls, then run `bash libcamera/switch.sh enable` to select the rebuilt plugin in PipeWire and WirePlumber. The restart briefly interrupts audio. Open GNOME Camera and check the live feed at 1920 × 1080, including color, highlights, and moving subjects. Check the journal for libcamera 0.8.0 and the IMX471 tuning file. Use `bash libcamera/switch.sh rollback` to return to Ubuntu’s camera plugin. The rebuilt installation has its own checksum manifest because the original binaries were built on a different install.
 
-### 5. Verify the recovered setup
+### 7. Verify the recovered setup
 
 ```bash
 bash verify.sh
