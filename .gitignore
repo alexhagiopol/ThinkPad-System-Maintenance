@@ -1,0 +1,8 @@
+# Local build products made when recovering on a fresh machine
+/libcamera/build/
+/libcamera/plugin/
+/libcamera/tools/
+/libcamera/downloads/*.deb
+/ghostty-pixel-scroll/build-src/.zig-cache/
+/ghostty-pixel-scroll/build-src/debian/zig-cache/
+/ghostty-pixel-scroll/build-src/zig-out/

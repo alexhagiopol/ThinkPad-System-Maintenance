@@ -1,0 +1,10 @@
+.local/bin/ghostty	ghostty-pixel-scroll/launch.sh
+.local/bin/codex	ghostty-pixel-scroll/codex-inline.sh
+.local/share/applications/com.mitchellh.ghostty.desktop	ghostty-pixel-scroll/com.mitchellh.ghostty.desktop
+.config/ghostty/config.ghostty	ghostty-pixel-scroll/config.ghostty
+.config/ubuntu-xdg-terminals.list	desktop/ubuntu-xdg-terminals.list
+.config/Code/User/settings.json	desktop/vscode/settings.json
+.config/Code/User/keybindings.json	desktop/vscode/keybindings.json
+.config/brave-local-policy/private-windows-and-leechblock.json	desktop/brave/private-windows-and-leechblock.json
+.config/libcamera/configuration.yaml	libcamera/config/configuration.yaml
+.config/systemd/user/wireplumber.service.d/30-ipu7-camera-access.conf	libcamera/config/30-ipu7-camera-access.conf

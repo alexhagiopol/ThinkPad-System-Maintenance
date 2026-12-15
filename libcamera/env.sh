@@ -5,6 +5,11 @@ root=$PWD
 prefix="$HOME/.local/opt/thinkpad-libcamera-0.8.0"
 tool="$root/tools/usr"
 arch=x86_64-linux-gnu
+if [[ ${THINKPAD_USE_SYSTEM_TOOLCHAIN:-0} == 1 ]]; then
+    tool=/usr
+    export CC=/usr/bin/gcc CXX=/usr/bin/g++
+    return
+fi
 export PATH="$tool/bin:/usr/bin:/bin"
 export PYTHONPATH="$tool/lib/python3/dist-packages"
 export LD_LIBRARY_PATH="$tool/lib/$arch"
