@@ -146,11 +146,11 @@ sudo apt install --no-install-recommends build-essential meson ninja-build \
   libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev
 
 bash libcamera/rebuild-system.sh
-install -D -m 0600 libcamera/tuning/brighter.yaml \
+install -D -m 0600 libcamera/tuning/warm.yaml \
   ~/.config/libcamera/ipa/softisp/imx471.yaml
 ```
 
-The `brighter.yaml` file restores the accepted color and exposure settings. Close camera apps and calls, then run `bash libcamera/switch.sh enable` to select the rebuilt plugin in PipeWire and WirePlumber. The restart briefly interrupts audio. Open GNOME Camera and check the live feed at 1920 × 1080, including color, highlights, and moving subjects. Check the journal for libcamera 0.8.0 and the IMX471 tuning file. Use `bash libcamera/switch.sh rollback` to return to Ubuntu’s camera plugin. The rebuilt installation has its own checksum manifest because the original binaries were built on a different install.
+The `warm.yaml` file restores the warmer color balance, brightness boost, and lens shading correction. Close camera apps and calls, then run `bash libcamera/switch.sh enable` to select the rebuilt plugin in PipeWire and WirePlumber. The restart briefly interrupts audio. Open GNOME Camera and check the live feed at 1920 × 1080, including color, highlights, and moving subjects. Check the journal for libcamera 0.8.0 and the IMX471 tuning file. Use `bash libcamera/switch.sh rollback` to return to Ubuntu’s camera plugin. The rebuilt installation has its own checksum manifest because the original binaries were built on a different install.
 
 ### 7. Verify the recovered setup
 

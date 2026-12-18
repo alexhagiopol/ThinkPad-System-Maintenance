@@ -1,0 +1,40 @@
+%YAML 1.1
+---
+# X1 Carbon Gen 14, IMX471. Initial values from the CC0 tuning data at
+# https://github.com/ocewers/x1c14-camera-imx471/blob/main/tuning/imx471.yaml
+# Use automatic black-level measurement and white balance before correction.
+version: 1
+algorithms:
+  - BlackLevel:
+  - Awb:
+  - Ccm:
+      ccms:
+        - ct: 6500
+          # Scale lift's output rows by R 1.26, G 1.14, B 0.89.
+          ccm: [2.6728172, -0.300372, -0.0544358,
+                -0.1222496, 1.8570087, -0.0468882,
+                -0.1021702, -0.2165223, 2.0321103]
+          offsets: [0, 0, 0]
+  - Lsc:
+      # Estimated radial gain, from 1.0 at center to 1.70 at corners.
+      type: polynomial
+      sets:
+        - ct: 6500
+          r: { cx: 0.5, cy: 0.5, k0: 0.55, k1: 0.15, k2: 0.0, k3: 0.0, k4: 0.0 }
+          g: { cx: 0.5, cy: 0.5, k0: 0.55, k1: 0.15, k2: 0.0, k3: 0.0, k4: 0.0 }
+          b: { cx: 0.5, cy: 0.5, k0: 0.55, k1: 0.15, k2: 0.0, k3: 0.0, k4: 0.0 }
+  - Adjust:
+  - Agc:
+      relativeLuminanceTarget: 0.35
+      AeConstraintMode:
+        Normal:
+          lower:
+            qLo: 0.98
+            qHi: 1.0
+            yTarget: 0.55
+          upper:
+            # Reduce the influence of small bright backgrounds.
+            qLo: 0.85
+            qHi: 0.93
+            yTarget: 0.93
+...

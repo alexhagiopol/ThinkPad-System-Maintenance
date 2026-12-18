@@ -1,12 +1,19 @@
 #!/bin/bash
 set -eu
 cd "$(dirname "$0")"
-case ${1:-} in
-original|highlights|balanced|brighter) ;;
-*) echo 'Choose original, highlights, balanced or brighter'; exit 1 ;;
-esac
+profiles=(original highlights balanced brighter vivid indoor lift warm)
 dest="$HOME/.config/libcamera/ipa/softisp/imx471.yaml"
-if ! cmp -s "$dest" original.yaml && ! cmp -s "$dest" highlights.yaml && ! cmp -s "$dest" balanced.yaml && ! cmp -s "$dest" brighter.yaml; then
+valid=false
+known=false
+for profile in "${profiles[@]}"; do
+  if [[ ${1:-} == "$profile" ]]; then valid=true; fi
+  if cmp -s "$dest" "$profile.yaml"; then known=true; fi
+done
+if [[ $valid != true ]]; then
+  echo "Choose one of ${profiles[*]}"
+  exit 1
+fi
+if [[ $known != true ]]; then
   echo 'Profile has other edits. Stopping to preserve them.'
   exit 1
 fi
