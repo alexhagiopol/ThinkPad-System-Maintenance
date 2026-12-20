@@ -33,3 +33,48 @@ To perform only that permission repair without MOK enrollment or driver installa
    bash ~/projects/ThinkPad-System-Maintenance/ipu7/repair.sh --undo
    Follow its note about optional certificate removal and restart.
    A newer kernel uses its own stock camera driver. Do not pin an old kernel for this fix.
+
+Restore firmware to the Dracut boot image
+-----------------------------------------
+
+If GNOME Camera and browsers both lose the camera after boot, look for
+ipu7ptl_fw.bin and error -2 in the kernel journal.
+
+   journalctl -b -k -g 'ipu7ptl_fw.bin'
+
+Ubuntu 26.04 can load the IPU7 driver before the root filesystem is
+available. The camera firmware may be installed on disk but absent from
+the boot image. On a 21V8 ThinkPad with the Panther Lake IPU7, install
+the Dracut drop-in from the root of this repository.
+
+   sudo bash ipu7/boot-firmware.sh --install
+
+The installer saves the current image during the update and restores it if
+the rebuild fails or the new image lacks the firmware. The drop-in applies to
+future Dracut builds. Secure Boot and the selected capture driver stay enabled
+as configured. The separate signed capture patch applies only to its matching
+kernel.
+
+Check the current image before rebooting.
+
+   sudo bash ipu7/boot-firmware.sh --check
+
+After reboot, check that GNOME Camera streams at 1920 × 1080. Close it and
+check the WhatsApp Web preview in Brave. For a second persistence check,
+rebuild the image, verify its contents, and repeat the reboot test.
+
+   sudo bash ipu7/boot-firmware.sh --rebuild
+   sudo bash ipu7/boot-firmware.sh --check
+
+To remove the local Dracut drop-in and rebuild with Ubuntu's defaults, use
+
+   sudo bash ipu7/boot-firmware.sh --undo
+
+To recover a camera that failed during the current boot, close any active
+calls and camera apps before running the live recovery from a normal desktop
+terminal. Audio pauses when the media services restart.
+
+   bash ipu7/restore-firmware.sh
+
+Ubuntu bug report
+https://bugs.launchpad.net/ubuntu/+source/linux-oem-7.0/+bug/2168147

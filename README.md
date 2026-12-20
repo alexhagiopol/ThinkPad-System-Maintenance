@@ -6,7 +6,7 @@
 - **Desktop shortcuts.** The Copilot key opens Activities Overview, just like the Windows key. Ctrl+Left and Ctrl+Right switch workspaces.
 - **VS Code.** Built-in AI features are disabled, the right sidebar starts hidden, and Ctrl+Shift+C copies text.
 - **Brave.** Private and Tor windows are disabled, and the browser policy installs LeechBlock NG.
-- **Camera.** A signed IPU7 driver patch fixes capture on the matching kernel. libcamera 0.8.0 and a custom color and exposure profile handle image processing in PipeWire.
+- **Camera.** A Dracut drop-in loads the camera firmware at boot. A signed IPU7 driver patch fixes capture on the matching kernel. libcamera 0.8.0 and a custom color and exposure profile handle image processing in PipeWire.
 
 This project holds the configuration and build sources for the ThinkPad’s customizations. See [the original audit](audit.md) for the initial hardware checks.
 
@@ -130,7 +130,9 @@ bash gpu-camera.sh --check
 
 If the simulation passes and shows missing capture packages, run `bash gpu-camera.sh install`. The script checks the machine type and hardware IDs before installing. If those checks fail, use the Ubuntu packages for the actual hardware. Open GNOME Camera to test stock capture. The desktop link installer also restored the WirePlumber login timing override.
 
-If the same camera fault is present and the machine is running **exactly `7.0.0-48-generic`**, follow the [IPU7 driver guide](ipu7/README.txt). Run `bash ipu7/repair.sh` from your desktop terminal and follow the enrollment prompts. After enrolling the certificate and rebooting, run the installer again to install the override, then reboot and run `bash ipu7/repair.sh --check`. The script checks the stock module revision and Secure Boot state and verifies the shipped signature. The original signing key was discarded. For any newer kernel, test the stock driver and leave the old override unused. [Ubuntu Secure Boot documentation](https://documentation.ubuntu.com/security/security-features/platform-protections/secure-boot/)
+On this ThinkPad with Dracut, run `sudo bash ipu7/boot-firmware.sh --install` to include Ubuntu's IPU7 firmware in the boot image. The installer verifies the image before you reboot. See the [IPU7 recovery guide](ipu7/README.txt) for the boot-image check, live recovery, and rollback.
+
+If video streams but still shows the capture artifacts, and the machine is running **exactly `7.0.0-48-generic`**, follow the [IPU7 driver guide](ipu7/README.txt). Run `bash ipu7/repair.sh` from your desktop terminal and follow the enrollment prompts. After enrolling the certificate and rebooting, run the installer again to install the override, then reboot and run `bash ipu7/repair.sh --check`. The script checks the stock module revision and Secure Boot state and verifies the shipped signature. The original signing key was discarded. For any newer kernel, test the stock driver and leave the old override unused. [Ubuntu Secure Boot documentation](https://documentation.ubuntu.com/security/security-features/platform-protections/secure-boot/)
 
 ### 6. Restore camera processing and tuning
 
