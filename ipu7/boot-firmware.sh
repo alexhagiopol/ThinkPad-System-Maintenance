@@ -44,11 +44,12 @@ remove_legacy_hook() {
     fi
 }
 
-case ${1:-} in
+action=${1:---install}
+case $action in
     --install|--check|--rebuild|--undo) ;;
-    *) fail 'Usage: sudo bash ipu7/boot-firmware.sh --install|--check|--rebuild|--undo' ;;
+    *) fail 'Usage: sudo bash ipu7/boot-firmware.sh [--install|--check|--rebuild|--undo]' ;;
 esac
-[[ $# == 1 ]] || fail 'Supply exactly one option.'
+[[ $# -le 1 ]] || fail 'Supply at most one option.'
 [[ $EUID == 0 ]] || fail 'Run with sudo so the script can inspect the protected boot image.'
 [[ $(< /sys/class/dmi/id/product_name) == 21V8* ]] || fail 'Expected a 21V8 ThinkPad.'
 [[ $(< "$pci/vendor") == 0x8086 && $(< "$pci/device") == 0xb05d ]] ||
@@ -64,23 +65,23 @@ if [[ -e $installed || -L $installed ]]; then
     managed_config || fail "Existing drop-in differs. Preserved $installed."
 fi
 
-if [[ $1 == --check ]]; then
+if [[ $action == --check ]]; then
     managed_config || fail "Dracut drop-in is missing: $installed"
     archive_has_firmware || fail 'The current boot image does not contain the IPU7 firmware.'
     exit
 fi
-if [[ $1 == --undo && ! -e $installed ]]; then
+if [[ $action == --undo && ! -e $installed ]]; then
     printf 'Dracut drop-in is already absent.\n'
     exit
 fi
-if [[ $1 == --rebuild ]]; then
+if [[ $action == --rebuild ]]; then
     managed_config || fail 'Install the Dracut drop-in before rebuilding.'
 fi
-if [[ $1 != --undo ]]; then
+if [[ $action != --undo ]]; then
     [[ -s /$firmware || -s /$firmware.zst || -s /$firmware.xz ]] ||
         fail 'Firmware missing on disk. Check the linux-firmware-intel-graphics package.'
 fi
-if [[ $1 == --install ]] && managed_config && archive_has_firmware; then
+if [[ $action == --install ]] && managed_config && archive_has_firmware; then
     remove_legacy_hook
     exit
 fi
@@ -117,14 +118,14 @@ cp -a --reflink=auto -- "$initrd" "$backup/initrd"
 if managed_config; then cp -a -- "$installed" "$backup/dropin"; fi
 restore=yes
 
-if [[ $1 == --undo ]]; then
+if [[ $action == --undo ]]; then
     rm -- "$installed"
 else
     install -m 0644 -- "$dropin" "$installed"
 fi
 update-initramfs -u -k "$kernel"
 [[ -s $initrd ]] || fail 'The rebuilt boot image is missing or empty.'
-if [[ $1 == --undo ]]; then
+if [[ $action == --undo ]]; then
     lsinitrd "$initrd" >/dev/null || fail 'Unable to read the rebuilt boot image.'
 else
     archive_has_firmware || fail 'The rebuilt image does not contain the IPU7 firmware.'
