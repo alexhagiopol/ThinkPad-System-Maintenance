@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mos touchpad test</title>
+<style>
+  :root { color-scheme: light dark; font: 16px system-ui, sans-serif; }
+  body { margin: 1.5rem auto; max-width: 48rem; padding: 0 1rem; }
+  button { margin: 0 .5rem .5rem 0; padding: .5rem .75rem; font: inherit; }
+  #target { height: 42vh; min-height: 10rem; overflow: auto; overscroll-behavior: contain;
+            border: 1px solid GrayText; border-radius: .5rem; }
+  #target p { padding: .65rem 1rem; margin: 0; border-bottom: 1px solid GrayText; }
+  output { display: block; font-variant-numeric: tabular-nums; margin: .6rem 0; }
+</style>
+<h1>Mos touchpad test</h1>
+<p>Set the vertical distance in Mos. Click its matching button here. Put the
+pointer in the box and make one short two-finger swipe. Repeat with the other
+setting using a swipe of the same length and speed.</p>
+<button type="button" data-setting="100">Record at 100%</button>
+<button type="button" data-setting="40">Record at 40%</button>
+<output id="status" aria-live="polite">Choose a setting to begin.</output>
+<div id="target" tabindex="0" aria-label="Scroll test area"></div>
+<output id="baseline">100% · Pending</output>
+<output id="scaled">40% · Pending</output>
+<script>
+  'use strict';
+  const target = document.querySelector('#target');
+  const status = document.querySelector('#status');
+  const result = {100: document.querySelector('#baseline'), 40: document.querySelector('#scaled')};
+  for (let i = 1; i <= 400; i++) {
+    const line = document.createElement('p');
+    line.textContent = 'Scroll test · Line ' + i;
+    target.append(line);
+  }
+  let run;
+  let timer;
+  for (const button of document.querySelectorAll('button[data-setting]')) {
+    button.addEventListener('click', () => {
+      clearTimeout(timer);
+      target.scrollTop = target.scrollHeight / 2;
+      run = {setting: button.dataset.setting, start: target.scrollTop, count: 0, samples: new Map()};
+      result[run.setting].textContent = run.setting + '% · Waiting for swipe';
+      status.textContent = 'Swipe once inside the box.';
+    });
+  }
+  target.addEventListener('wheel', event => {
+    if (!run || event.ctrlKey || event.deltaY === 0) return;
+    run.count++;
+    run.samples.set(event.deltaMode, (run.samples.get(event.deltaMode) ?? 0) + Math.abs(event.deltaY));
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      const units = ['px', 'lines', 'pages'];
+      const deltas = [...run.samples].map(([mode, value]) => Math.round(value) + ' ' + units[mode]).join(' + ');
+      const travelled = Math.round(Math.abs(target.scrollTop - run.start));
+      result[run.setting].textContent = run.setting + '% · Wheel input ' + deltas +
+        ' · Page moved ' + travelled + ' px · ' + run.count + ' events';
+      status.textContent = 'Captured.';
+      run = null;
+    }, 800);
+  }, {passive: true});
+</script>
+</html>

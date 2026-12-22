@@ -6,6 +6,7 @@
 - **Desktop shortcuts.** The Copilot key opens Activities Overview, just like the Windows key. Ctrl+Left and Ctrl+Right switch workspaces.
 - **VS Code.** Built-in AI features are disabled, the right sidebar starts hidden, and Ctrl+Shift+C copies text.
 - **Brave.** Private and Tor windows are disabled, and the browser policy installs LeechBlock NG.
+- **Scrolling.** Mos adjusts touchpad scrolling and adds glide to an external mouse wheel.
 - **Camera.** A Dracut drop-in loads the camera firmware at boot. A signed IPU7 driver patch fixes capture on the matching kernel. libcamera 0.8.0 and a custom color and exposure profile handle image processing in PipeWire.
 
 This project holds the configuration and build sources for the ThinkPad’s customizations. See [the original audit](audit.md) for the initial hardware checks.
@@ -161,3 +162,7 @@ bash verify.sh
 ```
 
 This checks the full saved setup and expects the optional Brave policy and libcamera build to be installed. If you chose the stock camera pipeline or skipped Brave, check the other components independently with `bash desktop/restore-links.sh --check`, `bash desktop/gnome-settings.sh --check`, and `ghostty +validate-config`. For a live check, confirm that **Ctrl+Alt+T** opens the patched Ghostty, the Copilot key opens Activities Overview, and GNOME Camera shows a usable feed.
+
+## Mos
+
+See the [scrolling app guide](Mos/README.md) to restore the launcher, build the touchpad filter, and install the wheel service on Ubuntu 26.04.

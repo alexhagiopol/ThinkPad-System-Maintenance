@@ -10,6 +10,11 @@ For an update, obtain the new Ubuntu source and its build dependencies. Run port
 
 Ubuntu continues to update /usr/bin/ghostty through APT. To use the packaged version, invoke /usr/bin/ghostty directly. To restore it as the desktop and shell default, remove the two symlinks above.
 
+The scrolling patch uses Ubuntu Ghostty's original precision-scroll gain.
+It retains pixel-smooth rendering and the fix for scrolling with completed
+text selections. The Mos touchpad setting applies before Ghostty receives
+the scroll event.
+
 The themes and shell integration shipped with the selected build are located through its resources directory. Shared user preferences stay in ~/.config/ghostty.
 
 ## Codex terminal scrolling

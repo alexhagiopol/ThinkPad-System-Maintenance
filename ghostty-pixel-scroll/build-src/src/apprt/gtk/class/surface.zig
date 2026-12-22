@@ -2956,11 +2956,10 @@ pub const Surface = extern struct {
         const precision = ec.getUnit() == .surface;
         const scroll_mods: input.ScrollMods = .{ .precision = precision };
 
-        // VS Code normalizes pixel-mode wheel deltas by 40 in StandardWheelEvent
-        // and multiplies by 50 in ScrollableElement. Touchpad updates are direct.
         // Convert GTK logical pixels to framebuffer pixels exactly once.
+        // Retain Ubuntu Ghostty's stock gain for precision scrolling.
         const scaled = self.scaledCoordinates(x, y);
-        const multiplier: f64 = if (precision) 50.0 / 40.0 else 1.0;
+        const multiplier: f64 = if (precision) 10.0 else 1.0;
         if (precision and !priv.reported_precision_scroll) {
             priv.reported_precision_scroll = true;
             log.warn("pixel-scroll test received a GTK surface delta: y={d}", .{y});
