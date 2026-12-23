@@ -81,7 +81,7 @@ async function start(kind){
 let side=0;
 el('left').onclick=()=>{side=-1;start('s')};el('right').onclick=()=>{side=1;start('s')};
 el('mic').onclick=()=>start('m');el('cam').onclick=()=>start('c');
-el('hz').onclick=()=>{stop();const out=el('ds');out.textContent='Sampling…';let n=0,first;
- function tick(now){if(first===undefined)first=now;if(now-first>=4000){out.textContent=(1000*n/(now-first)).toFixed(1)+' frames/s · browser pixel ratio '+devicePixelRatio;return}n++;frame=requestAnimationFrame(tick)}
+el('hz').onclick=()=>{stop();const out=active=el('ds');out.textContent='Sampling…';let n=0,first;
+ function tick(now){if(first===undefined)first=now;if(now-first>=4000){out.textContent=(1000*n/(now-first)).toFixed(1)+' frames/s · browser pixel ratio '+devicePixelRatio;active=null;return}n++;frame=requestAnimationFrame(tick)}
  frame=requestAnimationFrame(tick)};
 </script></html>

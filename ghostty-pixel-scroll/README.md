@@ -13,7 +13,9 @@ Ubuntu continues to update /usr/bin/ghostty through APT. To use the packaged ver
 The scrolling patch uses Ubuntu Ghostty's original precision-scroll gain.
 It retains pixel-smooth rendering and the fix for scrolling with completed
 text selections. The Mos touchpad setting applies before Ghostty receives
-the scroll event.
+the scroll event. When Mos splits a mouse wheel click into smaller events,
+Ghostty uses each event's fractional distance for smooth scrolling and keeps
+the configured distance per wheel click.
 
 The themes and shell integration shipped with the selected build are located through its resources directory. Shared user preferences stay in ~/.config/ghostty.
 

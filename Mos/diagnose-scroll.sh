@@ -6,7 +6,7 @@ if (( $# > 1 )) || [[ -n ${1:-} && $1 != --sample ]]; then
     exit 2
 fi
 config="${XDG_CONFIG_HOME:-$HOME/.config}/mos-for-ubuntu/touchpad.conf"
-if read -r enabled compatible_vertical horizontal smoothing requested < "$config"; then
+if [[ -r $config ]] && read -r enabled compatible_vertical horizontal smoothing requested < "$config"; then
     printf 'Touchpad settings. Enabled %s, vertical %s%%, horizontal %s%%, smoothing %s%%.\n' \
         "$enabled" "${requested:-$compatible_vertical}" "$horizontal" "$smoothing"
 else

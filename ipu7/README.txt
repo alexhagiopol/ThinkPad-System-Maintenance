@@ -1,8 +1,9 @@
 X1 Carbon Gen 14 · 21V8 · Ubuntu 26.04 · 7.0.0-48-generic only
 
-The IMX471 tuning profile is already active for this user. It is independent of the kernel module.
-To revert the colors, move ~/.config/libcamera/ipa/simple/imx471.yaml out of that directory,
-then close GNOME Camera and run systemctl --user restart pipewire.service wireplumber.service.
+The IMX471 tuning profile is independent of the kernel module. The active
+libcamera 0.8.0 profile is ~/.config/libcamera/ipa/softisp/imx471.yaml.
+To restore the saved original colors, close GNOME Camera and run
+   bash libcamera/tuning/select.sh original
 This will briefly interrupt audio.
 
 The capture fix is a locally built adaptation of the proposed IPU7 synchronization patch.
@@ -50,7 +51,7 @@ the Dracut drop-in from the root of this repository.
    sudo bash ipu7/boot-firmware.sh --install
 
 The installer saves the current image during the update and restores it if
-the rebuild fails or the new image lacks the firmware. The drop-in applies to
+the rebuild fails or the new image lacks a matching copy of the installed firmware. The drop-in applies to
 future Dracut builds. Secure Boot and the selected capture driver stay enabled
 as configured. The separate signed capture patch applies only to its matching
 kernel.

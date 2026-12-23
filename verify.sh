@@ -27,4 +27,15 @@ else
 fi
 (cd "$project/ipu7" && sha256sum --quiet -c build.sha256 signed.sha256)
 bash "$project/desktop/gnome-settings.sh" --check
+mos_data=${XDG_DATA_HOME:-$HOME/.local/share}
+mos_launcher="$mos_data/applications/io.github.ThinkPadMaintenance.MosForUbuntu.desktop"
+if [[ ! -s $mos_data/mos-for-ubuntu/libmos-touchpad.so ]] ||
+    ! grep -Fxq -- "Exec=/usr/bin/python3 -I \"$project/Mos/app.py\"" "$mos_launcher"; then
+    printf 'Mos touchpad library or launcher needs setup. See Mos/README.md.\n' >&2
+    exit 1
+fi
+if ! cmp -s -- "$project/Mos/wheel-settings.py" /usr/local/libexec/mos-for-ubuntu-wheel; then
+    printf 'Mos wheel helper needs an update. See Mos/README.md.\n' >&2
+    exit 1
+fi
 printf '%s\n' 'Maintenance configuration verified.'

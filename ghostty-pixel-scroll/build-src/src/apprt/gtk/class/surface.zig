@@ -2956,9 +2956,12 @@ pub const Surface = extern struct {
         const precision = ec.getUnit() == .surface;
         const scroll_mods: input.ScrollMods = .{ .precision = precision };
 
-        // Convert GTK logical pixels to framebuffer pixels exactly once.
-        // Retain Ubuntu Ghostty's stock gain for precision scrolling.
-        const scaled = self.scaledCoordinates(x, y);
+        // Apply framebuffer scaling and Ubuntu's stock gain to surface
+        // pixels only. Wheel deltas already use detents.
+        const scaled: @TypeOf(self.scaledCoordinates(x, y)) = if (precision)
+            self.scaledCoordinates(x, y)
+        else
+            .{ .x = x, .y = y };
         const multiplier: f64 = if (precision) 10.0 else 1.0;
         if (precision and !priv.reported_precision_scroll) {
             priv.reported_precision_scroll = true;

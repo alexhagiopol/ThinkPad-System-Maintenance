@@ -105,7 +105,8 @@ detects a missing backend.
 | **Reset** | Restores **100%** distance on each axis and **0%** smoothing. |
 | **Mouse wheel → Distance per notch** | Sets the distance of one wheel step. **100%** represents one standard high-resolution wheel step. |
 | **Glide braking** | Lower values let wheel movement taper off over a longer time. |
-| **Apply and enable / Turn off** | Apply saves the wheel settings and starts the service. Turn off stops the service and restores the ordinary input path. Both request administrator approval. |
+| **Apply and enable / Turn off** | Apply saves the wheel settings and checks that the service stays running before enabling it at boot. Turn off stops the service and disables it at boot. Both request administrator approval. |
+| **Update helper** | Appears if the installed administrator helper differs from the source. It updates that copy without downloading the wheel package or changing the touchpad. |
 | **Scroll direction** | **Natural scrolling for touchpad** and **Natural scrolling for mouse** set the directions independently using GNOME's own settings. |
 
 Touchpad sliders apply while the filter is loaded. When an older filter still
@@ -133,18 +134,9 @@ installation. The setup script stops it afterward so you can review the
 wheel settings before enabling it.
 [Ubuntu package release](https://github.com/Wayne6530/smooth-scroll-linux/releases/tag/v1.11.0)
 
-### Review status on December 22, 2026
-
-- The launcher, touchpad library, and wheel package are installed.
-- The touchpad settings are staged for the next GNOME session. Live
-  scrolling with the filter has yet to be verified.
-- The wheel service is stopped. The repository helper includes the built-in
-  device exclusions. The installed helper needs to be refreshed before
-  enabling the service.
-- The touchpad filter passed an input simulation for scaling, smoothing,
-  reversals, and gesture stops. The wheel settings changes were checked
-  against the installed package's TOML. A live UI and physical-wheel test
-  are still pending.
+After setup, open Mos, enable the touchpad filter, and sign out and back in.
+To enable the wheel service, connect a mouse and choose **Apply and enable**.
+The touchpad and a physical mouse wheel have both been tested on this ThinkPad.
 
 ## Verify global touchpad scrolling
 
@@ -175,11 +167,18 @@ reloading, and simulated scroll events.
 
 Build just the touchpad library with `bash build-touchpad.sh`. Regenerate the
 launcher with `bash install-launcher.sh` if you move the repository. Refresh the
-installed wheel helper from this directory when its source changes.
+installed wheel helper from this directory when its source changes, or use
+**Update helper** in Mos and then reopen the app.
 
 ```bash
-sudo install -m 0755 wheel-settings.py /usr/local/libexec/mos-for-ubuntu-wheel
+bash install-backends.sh --wheel-helper-only
 ```
+
+Run the wheel regression tests with
+`/usr/bin/python3 tests/wheel-settings.py`. They exercise the real helper
+entry point with simulated service operations. To check the physical mouse
+selected by the running service, inspect the most recent
+`journalctl -b -u smooth-scroll.service` messages.
 
 Use **Disable** in the Touchpad section and log out and back in to unload
 the filter. If the desktop is unavailable, remove this app's drop-in from

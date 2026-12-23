@@ -2,12 +2,12 @@
 
 ## What’s customized on this ThinkPad
 
-- **Terminal and Codex.** Ubuntu opens a patched Ghostty with smooth touchpad scrolling, even with text selected, and the dark Catppuccin Mocha theme. Codex starts in inline mode so its transcript scrolls smoothly in Ghostty.
+- **Terminal and Codex.** Ubuntu opens a patched Ghostty with smooth touchpad and mouse-wheel scrolling and the Catppuccin Mocha theme. Smooth scrollback works with a completed text selection. Codex opens in inline mode so its transcript uses Ghostty’s scrollback.
 - **Desktop shortcuts.** The Copilot key opens Activities Overview, just like the Windows key. Ctrl+Left and Ctrl+Right switch workspaces.
 - **VS Code.** Built-in AI features are disabled, the right sidebar starts hidden, and Ctrl+Shift+C copies text.
 - **Brave.** Private and Tor windows are disabled, and the browser policy installs LeechBlock NG.
-- **Scrolling.** Mos adjusts touchpad scrolling and adds glide to an external mouse wheel.
-- **Camera.** A Dracut drop-in loads the camera firmware at boot. A signed IPU7 driver patch fixes capture on the matching kernel. libcamera 0.8.0 and a custom color and exposure profile handle image processing in PipeWire.
+- **Scrolling.** Mos changes two-finger scroll distance and smoothing across GNOME. It can also add glide to an external mouse wheel and adjust the two devices’ scroll directions separately.
+- **Camera.** A Dracut drop-in includes the IPU7 firmware in the boot image. A signed capture fix applies to `7.0.0-48-generic`. PipeWire 1.6.2 uses a plugin built against libcamera 0.8.0, with the `warm.yaml` profile for color, brightness, and dark corners.
 
 This project holds the configuration and build sources for the ThinkPad’s customizations. See [the original audit](audit.md) for the initial hardware checks.
 
@@ -19,13 +19,31 @@ This project holds the configuration and build sources for the ThinkPad’s cust
 | GNOME shortcuts | [Shortcut settings](desktop/gnome-settings.sh) | GNOME stores shortcuts in dconf. Run the script with --check to verify or --apply from the desktop session to restore them. |
 | VS Code | [User settings and shortcuts](desktop/vscode/) | The VS Code user files link here. If an editor replaces a symlink on save, the verification script reports the mismatch. |
 | Brave | [Managed policy](desktop/brave/private-windows-and-leechblock.json) | Brave reads the root-owned copy under /etc/brave/policies/managed. Apply changes to that file with sudo install. |
+| Mos | [App and backends](Mos/README.md) | GNOME Shell loads the touchpad filter for this account. Smooth Scroll Linux handles external mouse wheels through a system service. |
 | Camera | [libcamera build and tuning](libcamera/README.md), [IPU7 driver](ipu7/README.txt) | The libcamera config and login timing override link here. The version switch and profile selector generate the active files from sources in this project. Installed binaries and the signed kernel override use their regular runtime paths. |
 
-Run the following to check the links, installed camera files, active profile, Brave policy, and GNOME shortcuts.
+## Checks and maintenance
+
+Run the following to check the links, installed camera files, active profile, Brave policy, GNOME shortcuts, and Mos installation.
 
     bash ~/projects/ThinkPad-System-Maintenance/verify.sh
 
-That check does not restart services. The Ghostty source archives are under ghostty-pixel-scroll/inputs. Zig caches and build outputs are generated from those inputs. Keep the active build and the previous working build for rollback. Ubuntu still updates its stock Ghostty package through APT.
+The running IPU7 override and boot image have separate checks. `repair.sh --check` verifies that the signed override is selected and running. `boot-firmware.sh --check` compares the copy in the current boot image with the installed firmware.
+
+```bash
+bash ipu7/repair.sh --check
+sudo bash ipu7/boot-firmware.sh --check
+```
+
+Run the repository tests from the project directory. The maintenance tests use temporary installations, simulated service failures, and a sample boot image. They require `cpio` and `lsinitrd`. The Mos tests cover the touchpad filter and wheel helper.
+
+```bash
+python3 tests/maintenance.py
+bash Mos/tests/touchpad-settings.sh
+/usr/bin/python3 Mos/tests/wheel-settings.py
+```
+
+The checked-in Ghostty source and build live under `ghostty-pixel-scroll/`. The two port scripts reproduce the custom source from the Ubuntu archives in `inputs/`. Keep a previous working build when testing a rebuild. [Ghostty build and update guide](ghostty-pixel-scroll/README.md)
 
 ## Recover on a fresh ThinkPad
 
@@ -56,7 +74,7 @@ If the parent repo is already cloned, run `git submodule update --init --recursi
 
 Install the [standalone Codex CLI](https://developers.openai.com/codex/cli) and the [Ubuntu package for VS Code](https://code.visualstudio.com/docs/setup/linux). The Codex wrapper expects the standalone binary at `~/.codex/packages/standalone/current/bin/codex`.
 
-From the project directory, run the link installer once. It saves any files it replaces under `~/.thinkpad-settings-backup.*`.
+From the project directory, run the link installer. It checks the source files and prepares the destination directories before replacing links. Files it replaces are saved under `~/.thinkpad-settings-backup.*`.
 
 ```bash
 bash desktop/restore-links.sh --apply
@@ -65,7 +83,7 @@ bash desktop/restore-links.sh --check
 
 The script links Ghostty’s command, desktop entry, theme config, and Ubuntu’s default-terminal preference to the project. It also links the Codex launcher and VS Code settings. If a shell was open before installation, run `hash -r` in Bash so it looks up the commands again.
 
-**Ghostty.** The committed build selected by `ghostty-pixel-scroll/current` includes the touchpad scroll patch and the fix for completed text selections. The linked config selects Catppuccin Mocha. Verify the launch paths, then open a new window with **Ctrl+Alt+T**. Run `seq 200`, highlight some lines, release the mouse button, and scroll with two fingers. [Ubuntu’s default terminal documentation](https://ubuntu.com/desktop/docs/en/26.04/how-to/change-the-default-terminal/)
+**Ghostty.** The build selected by `ghostty-pixel-scroll/current` preserves fractional mouse-wheel distances and supports smooth touchpad scrolling with a completed selection. The linked config selects Catppuccin Mocha. Verify the launch paths, then open a new window with **Ctrl+Alt+T**. Run `seq 200`, highlight some lines, release the mouse button, and scroll with two fingers. With Mos wheel smoothing enabled, turn the mouse wheel one click and check that the scroll distance feels normal. [Ubuntu’s default terminal documentation](https://ubuntu.com/desktop/docs/en/26.04/how-to/change-the-default-terminal/)
 
 ```bash
 command -v ghostty
@@ -74,7 +92,7 @@ ghostty +validate-config
 ghostty +show-config | grep '^theme ='
 ```
 
-To rebuild the same patched version from the committed source, use the matching Ubuntu build dependencies and run the following. The checkout under `build-src` already has both scroll patches applied. Keep the previous build until the new one passes the touchpad check.
+To rebuild the same version, use the matching Ubuntu build dependencies and run the following. The source under `build-src` already has the local patches applied. Keep the previous build until the touchpad and mouse-wheel checks pass.
 
 ```bash
 cd ghostty-pixel-scroll
@@ -126,18 +144,17 @@ For other apps used on the original workstation, use the official installation g
 ```bash
 cd ~/projects/ThinkPad-System-Maintenance
 bash gpu-camera.sh --simulate
-bash gpu-camera.sh --check
 ```
 
-If the simulation passes and shows missing capture packages, run `bash gpu-camera.sh install`. The script checks the machine type and hardware IDs before installing. If those checks fail, use the Ubuntu packages for the actual hardware. Open GNOME Camera to test stock capture. The desktop link installer also restored the WirePlumber login timing override.
+If the simulation passes and shows missing capture packages, run `bash gpu-camera.sh install`. The script checks the machine type and hardware IDs and targets the running kernel. Then run `bash gpu-camera.sh --check` and open GNOME Camera to test stock capture. The desktop link installer also restores the WirePlumber login timing override.
 
-On this ThinkPad with Dracut, run `sudo bash ipu7/boot-firmware.sh --install` to include Ubuntu's IPU7 firmware in the boot image. The installer verifies the image before you reboot. See the [IPU7 recovery guide](ipu7/README.txt) for the boot-image check, live recovery, and rollback.
+On this ThinkPad with Dracut, run `sudo bash ipu7/boot-firmware.sh --install` to include Ubuntu’s IPU7 firmware in the boot image. The installer checks the archive against the installed firmware and restores the previous image if the rebuild fails. The recovery guide covers live recovery and rollback. [IPU7 recovery guide](ipu7/README.txt)
 
 If video streams but still shows the capture artifacts, and the machine is running **exactly `7.0.0-48-generic`**, follow the [IPU7 driver guide](ipu7/README.txt). Run `bash ipu7/repair.sh` from your desktop terminal and follow the enrollment prompts. After enrolling the certificate and rebooting, run the installer again to install the override, then reboot and run `bash ipu7/repair.sh --check`. The script checks the stock module revision and Secure Boot state and verifies the shipped signature. The original signing key was discarded. For any newer kernel, test the stock driver and leave the old override unused. [Ubuntu Secure Boot documentation](https://documentation.ubuntu.com/security/security-features/platform-protections/secure-boot/)
 
 ### 6. Restore camera processing and tuning
 
-These steps restore the saved 0.8.0 camera pipeline for **PipeWire 1.6.2**. Check `pipewire --version` first. If the installed minor version differs, use the stock camera pipeline until the plugin has been rebuilt and tested against that PipeWire version.
+These steps restore the libcamera **0.8.0** pipeline for **PipeWire 1.6.2**. Check `pipewire --version` first. If the linked version differs from `1.6.2`, use the stock camera pipeline until a matching plugin is available.
 
 Install the build dependencies on Ubuntu, then build as your regular user.
 
@@ -153,16 +170,24 @@ install -D -m 0600 libcamera/tuning/warm.yaml \
   ~/.config/libcamera/ipa/softisp/imx471.yaml
 ```
 
-The `warm.yaml` file restores the warmer color balance, brightness boost, and lens shading correction. Close camera apps and calls, then run `bash libcamera/switch.sh enable` to select the rebuilt plugin in PipeWire and WirePlumber. The restart briefly interrupts audio. Open GNOME Camera and check the live feed at 1920 × 1080, including color, highlights, and moving subjects. Check the journal for libcamera 0.8.0 and the IMX471 tuning file. Use `bash libcamera/switch.sh rollback` to return to Ubuntu’s camera plugin. The rebuilt installation has its own checksum manifest because the original binaries were built on a different install.
+The rebuild verifies a staged installation before replacing the active one and keeps a copy of the previous build. The `warm.yaml` profile restores warmer colors, brighter midtones, and lens shading correction.
 
-### 7. Verify the recovered setup
+Close camera apps and calls, then run `bash libcamera/switch.sh enable`. It selects the rebuilt plugin for both PipeWire and WirePlumber and restores their prior settings if the restart fails. Audio pauses briefly. Open GNOME Camera and check the 1920 × 1080 feed for color, highlights, and motion. Use `bash libcamera/switch.sh rollback` to return to Ubuntu’s camera plugin. [Camera build and tuning guide](libcamera/README.md)
+
+### 7. Restore Mos scrolling
+
+Install the backends, then open **Mos** from the app launcher. Enable the touchpad filter and sign out and back in. Adjust the two-finger scrolling settings in Mos. To enable mouse smoothing, plug in a mouse and use **Apply and enable** in the Mouse wheel section.
+
+```bash
+bash Mos/install-backends.sh
+```
+
+After updating the wheel helper source, refresh the installed copy with `bash Mos/install-backends.sh --wheel-helper-only`. Use `bash Mos/diagnose-scroll.sh --sample` to check the touchpad factor inside GNOME. [Mos setup and diagnostics](Mos/README.md)
+
+### 8. Verify the recovered setup
 
 ```bash
 bash verify.sh
 ```
 
-This checks the full saved setup and expects the optional Brave policy and libcamera build to be installed. If you chose the stock camera pipeline or skipped Brave, check the other components independently with `bash desktop/restore-links.sh --check`, `bash desktop/gnome-settings.sh --check`, and `ghostty +validate-config`. For a live check, confirm that **Ctrl+Alt+T** opens the patched Ghostty, the Copilot key opens Activities Overview, and GNOME Camera shows a usable feed.
-
-## Mos
-
-See the [scrolling app guide](Mos/README.md) to restore the launcher, build the touchpad filter, and install the wheel service on Ubuntu 26.04.
+This checks the saved setup, including the Brave policy, libcamera build, and Mos backends. If you skipped some customizations, check the others independently with `bash desktop/restore-links.sh --check`, `bash desktop/gnome-settings.sh --check`, `ghostty +validate-config`, and `bash Mos/diagnose-scroll.sh`. For a live check, confirm that **Ctrl+Alt+T** opens the patched Ghostty, the Copilot key opens Activities Overview, and GNOME Camera shows a usable feed.

@@ -14,7 +14,11 @@ To re-enable the local build, run
 
     bash ~/projects/ThinkPad-System-Maintenance/libcamera/switch.sh enable
 
-The rebuild.sh script records the build steps for this machine. Switching versions requires no rebuild.
+Use `rebuild-system.sh` with the build dependencies in the main recovery guide.
+It verifies the rebuilt library and plugin before replacing the active installation
+and saves the previous build. Close camera clients before running the rebuild.
+Switching versions requires no rebuild. If a service restart fails during the
+switch, the script restores the previous drop-ins.
 
 ### Camera brightness and color
 

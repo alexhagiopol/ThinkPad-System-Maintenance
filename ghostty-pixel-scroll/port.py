@@ -38,11 +38,89 @@ edit('src/renderer/State.zig', '    mods: inputpkg.Mods = .{},\n};', '''    mods
         }
     };
 };''')
+edit('src/Surface.zig', '''    const y: ScrollAmount = if (yoff == 0) .{} else y: {
+        // We use cell_size to determine if we have accumulated enough to trigger a scroll
+        const cell_size: f64 = @floatFromInt(self.size.cell.height);
+
+        // If we have precision scroll, yoff is the number of pixels to scroll. In non-precision
+        // scroll, yoff is the number of wheel ticks. Some mice are capable of reporting fractional
+        // wheel ticks, which don't necessarily get reported as precision scrolls. We normalize all
+        // scroll events to pixels by multiplying the wheel tick value and the cell size. This means
+        // that a wheel tick of 1 results in single scroll event.
+        const yoff_adjusted: f64 = if (scroll_mods.precision)
+            yoff * self.config.mouse_scroll_multiplier.precision
+        else yoff_adjusted: {
+            // Round out the yoff to an absolute minimum of 1. macos tries to
+            // simulate precision scrolling with non precision events by
+            // ramping up the magnitude of the offsets as it detects faster
+            // scrolling. Single click (very slow) scrolls are reported with a
+            // magnitude of 0.1 which would normally require a few clicks
+            // before we register an actual scroll event (depending on cell
+            // height and the mouse_scroll_multiplier setting).
+            const yoff_max: f64 = if (yoff > 0)
+                @max(yoff, 1)
+            else
+                @min(yoff, -1);
+
+            break :yoff_adjusted yoff_max * cell_size * self.config.mouse_scroll_multiplier.discrete;
+        };
+
+''', '''    const cell_height: f64 = @floatFromInt(self.size.cell.height);
+    const gtk_wheel = apprt.runtime == apprt.gtk and !scroll_mods.precision;
+    const y_pixels: f64 = if (scroll_mods.precision)
+        yoff * self.config.mouse_scroll_multiplier.precision
+    else if (gtk_wheel)
+        // GDK wheel deltas are in detents, including fractions of a detent.
+        yoff * cell_height * self.config.mouse_scroll_multiplier.discrete
+    else
+        // Preserve the minimum tick for embedded runtimes such as macOS,
+        // which report slow wheel clicks as fractional non-precision deltas.
+        (if (yoff > 0) @max(yoff, 1) else @min(yoff, -1)) *
+            cell_height * self.config.mouse_scroll_multiplier.discrete;
+
+    const y: ScrollAmount = if (yoff == 0 or cell_height == 0) .{} else y: {
+''')
+edit('src/Surface.zig', '''        const poff: f64 = self.mouse.pending_scroll_y + yoff_adjusted;
+
+        // If the new offset is less than a single unit of scroll, we save
+        // the new pending value and do not scroll yet.
+        if (@abs(poff) < cell_size) {
+            self.mouse.pending_scroll_y = poff;
+            break :y .{};
+        }
+
+        // We scroll by the number of rows in the offset and save the remainder
+        const amount = poff / cell_size;
+        assert(@abs(amount) >= 1);
+        self.mouse.pending_scroll_y = poff - (amount * cell_size);
+
+        // Round towards zero.
+        const delta: isize = @intFromFloat(@trunc(amount));
+''', '''        const poff: f64 = self.mouse.pending_scroll_y + y_pixels;
+
+        // Keep sub-row wheel motion for alternate screen and mouse reporting.
+        // Treat tiny floating-point errors near a whole row as exact.
+        const rows = poff / cell_height;
+        const rounded = @round(rows);
+        const amount = if (gtk_wheel and @abs(rows - rounded) < 1e-10)
+            rounded
+        else
+            @trunc(rows);
+        self.mouse.pending_scroll_y = if (gtk_wheel)
+            (rows - amount) * cell_height
+        else if (amount == 0)
+            poff
+        else
+            poff - (rows * cell_height);
+
+        if (amount == 0) break :y .{};
+        const delta: isize = @intFromFloat(amount);
+''')
 edit('src/Surface.zig', '''        if (y.delta != 0) {
             // Modify our viewport, this requires a lock since it affects''', '''        if (comptime builtin.os.tag == .linux) {
             // Align to rows while dragging to keep selection hit testing stable.
             const selecting = self.mouse.click_state[@intFromEnum(input.MouseButton.left)] == .press;
-            if (scroll_mods.precision and yoff != 0 and !selecting and
+            if ((scroll_mods.precision or gtk_wheel) and yoff != 0 and !selecting and
                 rendererpkg.State.Mouse.Scroll.allowed(&self.io.terminal))
             {
                 const height = self.size.cell.height;
@@ -55,7 +133,7 @@ edit('src/Surface.zig', '''        if (y.delta != 0) {
                     const max: f64 = @floatFromInt(bar.total - bar.len);
                     const pixel = std.math.clamp(
                         before * cell + self.renderer_state.mouse.scroll.offset(t, height) -
-                            yoff * self.config.mouse_scroll_multiplier.precision,
+                            y_pixels,
                         0,
                         max * cell,
                     );
@@ -190,3 +268,37 @@ edit('src/renderer/shaders/glsl/cell_text.f.glsl','''void main() {
         if (y < 0.0 || y >= float(grid_size.y - 1u) * cell_size.y) discard;
     }
     bool use_linear_blending''')
+
+render = Path('src/terminal/render.zig')
+overscan_test = r'''
+test "pixel scroll overscan includes the next history row only while available" {
+    const alloc = std.testing.allocator;
+    var t = try Terminal.init(alloc, .{ .cols = 10, .rows = 2 });
+    defer t.deinit(alloc);
+
+    var stream = t.vtStream();
+    defer stream.deinit();
+    try stream.nextSlice("A\r\nB\r\nC\r\nD");
+    t.scrollViewport(.top);
+    const screen = t.screens.active;
+    try screen.select(screen.selectAll() orelse unreachable);
+
+    var state: RenderState = .empty;
+    defer state.deinit(alloc);
+    try state.updateOverscan(alloc, &t, true);
+    try std.testing.expectEqual(3, state.rows);
+    const cells = state.row_data.items(.cells);
+    try std.testing.expectEqual('A', cells[0].get(0).raw.codepoint());
+    try std.testing.expectEqual('C', cells[2].get(0).raw.codepoint());
+    try std.testing.expect(state.row_data.items(.selection)[2] != null);
+
+    try state.update(alloc, &t);
+    try std.testing.expectEqual(2, state.rows);
+    t.scrollViewport(.bottom);
+    try state.updateOverscan(alloc, &t, true);
+    try std.testing.expectEqual(2, state.rows);
+}
+'''
+source = render.read_text()
+assert overscan_test not in source, render
+render.write_text(source + overscan_test)

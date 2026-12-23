@@ -2,6 +2,7 @@
 """A GNOME control panel for touchpad and physical mouse scrolling."""
 
 from pathlib import Path
+import math
 import os
 import re
 import subprocess
@@ -100,9 +101,24 @@ def loaded_touchpad_filter():
 def read_wheel():
     try:
         data = tomllib.loads(MOUSE_CONFIG.read_text())
-        return int(data.get("wheel_tick_distance", 120)), int(data.get("min_deceleration", 1420))
-    except (OSError, ValueError, TypeError):
-        return 120, 1420
+    except (OSError, ValueError):
+        data = {}
+
+    def within_limits(key, default, minimum, maximum):
+        value = data.get(key)
+        if type(value) not in (int, float) or not minimum <= value <= maximum or not math.isfinite(value):
+            return default
+        return round(value)
+
+    return (within_limits("wheel_tick_distance", 120, 40, 240),
+            within_limits("min_deceleration", 1420, 300, 6000))
+
+
+def wheel_helper_current():
+    try:
+        return MOUSE_HELPER.read_bytes() == (SOURCE / "wheel-settings.py").read_bytes()
+    except OSError:
+        return False
 
 
 def dropin_contents():
@@ -134,17 +150,41 @@ def command(*args, check=True, timeout=15):
 
 
 def backend_status():
-    return command("/usr/bin/systemctl", "is-active", WHEEL_SERVICE, check=False).stdout.strip()
+    service = command("/usr/bin/systemctl", "show", WHEEL_SERVICE,
+                      "--property=ActiveState", "--property=MainPID", check=False)
+    state = dict(line.split("=", 1) for line in service.stdout.splitlines() if "=" in line)
+    if state.get("ActiveState") != "active":
+        return {"inactive": "Off", "failed": "Service failed", "activating": "Starting…"}.get(
+            state.get("ActiveState"), "Service status unavailable")
+    pid = state.get("MainPID", "")
+    if pid.isdecimal() and pid != "0":
+        log = command("/usr/bin/journalctl", "-q", "-b", "-n", "1", "--no-pager", "-o", "cat",
+                      "-u", WHEEL_SERVICE, "-g", "Input device: |Waiting for a compatible mouse",
+                      f"_PID={pid}", check=False).stdout.strip()
+        if "Waiting for a compatible mouse" in log:
+            return "Running. Waiting for a compatible mouse."
+        device = re.search(r"Input device: (.+) \(/dev/input/(event[0-9]+)\)", log)
+        if device:
+            name, event = device.groups()
+            try:
+                attached = Path(f"/sys/class/input/{event}/device/name").read_text().strip()
+                if attached == name:
+                    return f"Running for {name}"
+            except OSError:
+                pass
+    return "Service running"
 
 
-def scale_row(title, subtitle, initial, low, high, step, suffix="", digits=0):
+def scale_row(title, subtitle, initial, low, high, step, suffix="", digits=0, format_value=None):
     row = Adw.ActionRow(title=title, subtitle=subtitle)
     scale = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, low, high, step)
     scale.set_value(initial)
     scale.set_digits(digits)
     scale.set_draw_value(True)
     scale.set_value_pos(Gtk.PositionType.RIGHT)
-    scale.set_format_value_func(lambda _, current: f"{current:.{digits}f}{suffix}")
+    if format_value is None:
+        format_value = lambda value: f"{value:.{digits}f}{suffix}"
+    scale.set_format_value_func(lambda _, current: format_value(current))
     scale.set_size_request(155, -1)
     scale.set_valign(Gtk.Align.CENTER)
     scale.update_property([Gtk.AccessibleProperty.LABEL], [title])
@@ -171,6 +211,7 @@ class Window(Adw.ApplicationWindow):
         super().__init__(application=application, title="Mos", default_width=560, default_height=710)
         self.touchpad_enabled, vertical, horizontal, smoothing = read_touchpad()
         self.wheel_busy = False
+        self.wheel_status_request = 0
         self.touch_busy = False
         self.runtime_filter = "unknown"
         self.overlay = Adw.ToastOverlay()
@@ -208,9 +249,15 @@ class Window(Adw.ApplicationWindow):
         wheel = Adw.PreferencesGroup(title="Mouse wheel", description="Add a smooth glide to a physical mouse wheel.")
         page.add(wheel)
         self.wheel_status = Adw.ActionRow(title="Wheel service")
+        self.wheel_update = Gtk.Button(label="Update helper", valign=Gtk.Align.CENTER)
+        self.wheel_update.connect("clicked", lambda *_: self.open_setup(wheel_only=True))
+        self.wheel_status.add_suffix(self.wheel_update)
         wheel.add(self.wheel_status)
         distance, braking = read_wheel()
-        row, self.distance = scale_row("Distance per notch", "100% is one standard wheel step", distance / 1.2, 34, 200, 1, "%")
+        row, self.distance = scale_row(
+            "Distance per notch", "100% is one standard wheel step", distance, 40, 240, 1,
+            format_value=lambda units: f"{units / 1.2:.1f}%",
+        )
         wheel.add(row)
         row, self.braking = scale_row("Glide braking", "Lower values give the wheel a longer glide", braking, 300, 6000, 10)
         wheel.add(row)
@@ -239,14 +286,15 @@ class Window(Adw.ApplicationWindow):
         self.run_async(loaded_touchpad_filter, self.filter_status_done)
         self.refresh_wheel()
 
-    def open_setup(self, *_):
+    def open_setup(self, *_, wheel_only=False):
         try:
+            arguments = ["--wheel-helper-only"] if wheel_only else []
             subprocess.Popen([
                 "/usr/bin/xdg-terminal-exec", "--", "/usr/bin/bash", "-c",
-                'bash "$1"; status=$?; '
+                'bash "$@"; status=$?; '
                 'if ((status == 0)); then printf "\nReopen Mos.\n"; fi; '
                 'read -r -p "Press Enter to close this window. " _; exit "$status"',
-                "mos-for-ubuntu-setup", str(SOURCE / "install-backends.sh"),
+                "mos-for-ubuntu-setup", str(SOURCE / "install-backends.sh"), *arguments,
             ])
         except OSError as error:
             self.message(str(error))
@@ -316,31 +364,51 @@ class Window(Adw.ApplicationWindow):
         self.message(error or "Log out and back in to reload the GNOME input filter.")
 
     def refresh_wheel(self):
-        ready = MOUSE_HELPER.is_file() and MOUSE_CONFIG.is_file()
-        for button in (self.wheel_off, self.wheel_apply):
-            button.set_sensitive(ready and not self.wheel_busy)
-        if not ready:
-            self.wheel_status.set_subtitle("Run install-backends.sh to install Smooth Scroll Linux.")
-        elif not self.wheel_busy:
+        self.wheel_status_request += 1
+        self.wheel_off.set_sensitive(MOUSE_HELPER.is_file() and not self.wheel_busy)
+        current = wheel_helper_current()
+        self.wheel_apply.set_sensitive(current and MOUSE_CONFIG.is_file() and not self.wheel_busy)
+        self.wheel_update.set_visible(MOUSE_CONFIG.is_file() and not current)
+        self.wheel_update.set_sensitive(not self.wheel_busy)
+        if self.wheel_busy:
+            return
+        if not MOUSE_CONFIG.is_file():
+            self.wheel_status.set_subtitle("Run setup to install Smooth Scroll Linux.")
+        elif not current:
+            self.wheel_status.set_subtitle("Update the installed wheel helper to apply settings.")
+        else:
+            request = self.wheel_status_request
             self.wheel_status.set_subtitle("Checking…")
-            self.run_async(backend_status, self.wheel_status_done)
+            self.run_async(backend_status, lambda result, error: self.wheel_status_done(request, result, error))
 
-    def wheel_status_done(self, result, error):
-        if not self.wheel_busy:
-            self.wheel_status.set_subtitle({"active": "Active", "inactive": "Off", "failed": "Service failed"}.get(
-                result, "Service status unavailable"))
+    def wheel_status_done(self, request, result, error):
+        if request == self.wheel_status_request:
+            self.wheel_status.set_subtitle(result or "Service status unavailable")
 
     def change_wheel(self, enabled):
-        args = ["apply", str(round(self.distance.get_value() * 1.2)), str(round(self.braking.get_value()))] if enabled else ["off"]
+        if enabled and not wheel_helper_current():
+            self.refresh_wheel()
+            self.message("Update the installed wheel helper before applying settings.")
+            return
+        args = ["apply", str(round(self.distance.get_value())), str(round(self.braking.get_value()))] if enabled else ["off"]
         self.wheel_busy = True
         self.wheel_status.set_subtitle("Waiting for administrator approval…")
         self.refresh_wheel()
-        self.run_async(lambda: command("/usr/bin/pkexec", str(MOUSE_HELPER), *args, timeout=180), self.wheel_done)
+        self.run_async(
+            lambda: command("/usr/bin/pkexec", str(MOUSE_HELPER), *args, timeout=None),
+            lambda completed, error: self.wheel_done(enabled, completed, error),
+        )
 
-    def wheel_done(self, completed, error):
+    def wheel_done(self, enabled, completed, error):
         self.wheel_busy = False
         self.refresh_wheel()
-        self.message(error or "Mouse wheel settings applied.")
+        if error:
+            dialog = Adw.AlertDialog(heading="Mouse wheel settings could not be applied",
+                                     body=error)
+            dialog.add_response("close", "Close")
+            dialog.present(self)
+        else:
+            self.message("Mouse wheel settings applied." if enabled else "Mouse smoothing turned off.")
 
     @staticmethod
     def run_async(operation, callback):
@@ -348,7 +416,8 @@ class Window(Adw.ApplicationWindow):
             try:
                 result, error = operation(), None
             except subprocess.CalledProcessError as exc:
-                result, error = None, (exc.stderr or "").strip().split("\n")[-1] or "The operation did not complete."
+                result = None
+                error = (exc.stderr or "").strip() or "The operation did not complete."
             except (OSError, subprocess.TimeoutExpired) as exc:
                 result, error = None, str(exc)
             GLib.idle_add(callback, result, error)

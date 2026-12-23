@@ -6,16 +6,30 @@ export PATH=/usr/sbin:/usr/bin:/sbin:/bin
 script_path=$(realpath -- "${BASH_SOURCE[0]}")
 cd /
 [[ $EUID != 0 ]] || { echo 'Run without sudo. APT will ask for the password.'; exit 1; }
+[[ $# -le 1 ]] || { echo 'Use --simulate, --check, or install.' >&2; exit 2; }
 source /etc/os-release
+gpu=/sys/bus/pci/devices/0000:00:02.0
 [[ "$VERSION_CODENAME" == resolute && $(cat /sys/class/dmi/id/product_name) == 21V8* &&
    $(cat /sys/bus/pci/devices/0000:00:05.0/device) == 0xb05d &&
-   $(cat /sys/bus/pci/devices/0000:00:02.0/device) == 0xb090 &&
+   $(cat "$gpu/device") == 0xb090 &&
    $(uname -r) == *-generic ]] || { echo 'Hardware or OS mismatch. No changes made.'; exit 1; }
 
 sensor=/sys/bus/i2c/devices/i2c-TBE20A0:00
+kernel=$(uname -r)
+test_vaapi() {
+    local node render
+    for node in "$gpu"/drm/renderD*; do
+        render="/dev/dri/${node##*/}"
+        if [[ -c $render ]]; then
+            vainfo --display drm --device "$render"
+            return
+        fi
+    done
+    return 1
+}
 verify() {
     local rc=0
-    if command -v vainfo >/dev/null && vainfo --display drm --device /dev/dri/renderD128; then
+    if command -v vainfo >/dev/null && test_vaapi; then
         echo 'VA-API initialized on the Intel render device.'
     else
         echo 'VA-API could not be verified.'
@@ -39,15 +53,21 @@ verify() {
 case ${1:-install} in
     --check) verify; exit ;;
     --simulate|install) ;;
-    *) echo 'Options are --simulate or --check'; exit 2 ;;
+    *) echo 'Use --simulate, --check, or install.' >&2; exit 2 ;;
 esac
 # Ubuntu distributes IMX471 in the IPU6 package, including for IPU7 cameras.
 packages=(intel-media-va-driver-non-free vainfo gnome-snapshot libspa-0.2-libcamera libcamera-ipa
-          linux-modules-ipu6-generic linux-modules-ipu7-generic)
+          gstreamer1.0-tools)
+for module in "linux-main-modules-ipu6-$kernel" "linux-main-modules-ipu7-$kernel"; do
+    if [[ $(dpkg-query -W -f='${db:Status-Status}' "$module" 2>/dev/null || :) != installed ]]; then
+        packages+=("$module")
+    fi
+done
 fw=linux-firmware-intel-graphics
 installed=$(dpkg-query -W -f='${Version}' "$fw" 2>/dev/null || :)
 candidate=$(apt-cache policy "$fw" | awk '/Candidate:/ {print $2}')
-if [[ -n "$installed" && "$candidate" != '(none)' && -n "$candidate" ]] && dpkg --compare-versions "$candidate" gt "$installed"; then
+if [[ "$candidate" != '(none)' && -n "$candidate" ]] &&
+    { [[ -z $installed ]] || dpkg --compare-versions "$candidate" gt "$installed"; }; then
     packages+=("$fw")
 fi
 args=(--no-install-recommends --no-remove install "${packages[@]}")
@@ -59,7 +79,7 @@ while read -r action pkg rest; do
         Remv|Purg) echo "Removal refused for $pkg"; exit 1 ;;
         Inst)
             case "$pkg" in
-                intel-media-va-driver-non-free|vainfo|libva-wayland2|libigdgmm12|linux-firmware-intel-graphics|gnome-snapshot|gstreamer1.0-gtk4|gstreamer1.0-libcamera|gstreamer1.0-plugins-extra|libcamera-ipa|libcamera0.7|libspa-0.2-libcamera|libyuv0|liblttng-ust-common1t64|liblttng-ust-ctl6|liblttng-ust1t64|linux-modules-ipu[67]-generic|linux-main-modules-ipu[67]-"$(uname -r)") ;;
+                intel-media-va-driver-non-free|vainfo|libva-wayland2|libigdgmm12|linux-firmware-intel-graphics|gnome-snapshot|gstreamer1.0-gl|gstreamer1.0-gtk4|gstreamer1.0-libcamera|gstreamer1.0-pipewire|gstreamer1.0-plugins-extra|gstreamer1.0-tools|libcamera-ipa|libcamera0.7|libspa-0.2-libcamera|libyuv0|liblttng-ust-common1t64|liblttng-ust-ctl6|liblttng-ust1t64|linux-main-modules-ipu[67]-"$kernel") ;;
                 *) echo "Unexpected dependency $pkg. No changes made."; exit 1 ;;
             esac
             if [[ "$rest" == '['* && "$pkg" != linux-firmware-intel-graphics ]]; then
@@ -69,13 +89,17 @@ while read -r action pkg rest; do
 done <<< "$plan"
 echo 'Package scope check passed.'
 [[ ${1:-install} != --simulate ]] || exit 0
+if ! grep -q '^Inst ' <<< "$plan"; then
+    echo 'The camera and GPU packages are already installed.'
+    exit 0
+fi
 sudo /usr/bin/apt-get "${args[@]}"
 if modinfo -F alias imx471 2>/dev/null | grep -i TBE20A0; then
     echo 'Installed IMX471 module advertises the TBE20A0 sensor.'
 else
     echo 'Warning — no matching sensor alias found. Camera support remains unconfirmed.'
 fi
-if ! vainfo --display drm --device /dev/dri/renderD128; then
+if ! test_vaapi; then
     echo 'VA-API test failed. Check again after restarting.'
 fi
 echo 'Restart when ready to load the new drivers. No automatic restart.'

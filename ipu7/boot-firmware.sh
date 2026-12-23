@@ -22,13 +22,20 @@ managed_config() {
 }
 
 archive_has_firmware() {
-    local listing path
+    local listing paths path installed_firmware
     listing=$(lsinitrd "$initrd") || return 1
-    path=$(awk '
+    paths=$(awk '
         $1 ~ /^-/ && $5 > 0 && $NF ~ /^(usr\/)?lib\/firmware\/intel\/ipu\/ipu7ptl_fw\.bin(\.(zst|xz))?$/ { print $NF }
     ' <<< "$listing")
-    [[ -n $path ]] || return 1
-    printf 'Verified firmware in %s\n%s\n' "$initrd" "$path"
+    while IFS= read -r path; do
+        [[ -n $path ]] || continue
+        installed_firmware="/$firmware${path##*ipu7ptl_fw.bin}"
+        if [[ -s $installed_firmware ]] && lsinitrd -f "$path" "$initrd" | cmp -s -- "$installed_firmware" -; then
+            printf 'Verified firmware in %s\n%s\n' "$initrd" "$path"
+            return 0
+        fi
+    done <<< "$paths"
+    return 1
 }
 
 remove_legacy_hook() {
@@ -67,7 +74,7 @@ fi
 
 if [[ $action == --check ]]; then
     managed_config || fail "Dracut drop-in is missing: $installed"
-    archive_has_firmware || fail 'The current boot image does not contain the IPU7 firmware.'
+    archive_has_firmware || fail 'The current boot image lacks a matching copy of the installed IPU7 firmware.'
     exit
 fi
 if [[ $action == --undo && ! -e $installed ]]; then
@@ -128,7 +135,7 @@ update-initramfs -u -k "$kernel"
 if [[ $action == --undo ]]; then
     lsinitrd "$initrd" >/dev/null || fail 'Unable to read the rebuilt boot image.'
 else
-    archive_has_firmware || fail 'The rebuilt image does not contain the IPU7 firmware.'
+    archive_has_firmware || fail 'The rebuilt image lacks a matching copy of the installed IPU7 firmware.'
 fi
 restore=no
 remove_legacy_hook
