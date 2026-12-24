@@ -2,17 +2,26 @@
 
 This repository contains the desktop configuration, camera fixes and [recovery instructions](#recover-on-a-fresh-thinkpad) for a Lenovo ThinkPad X1 Carbon Gen 14 (21V8). The [original hardware audit](audit.md) records the initial setup.
 
-## Machine status on December 23, 2026
+## Machine status through December 24, 2026
 
 Ubuntu 26.04.1 LTS is running `7.0.0-56-generic` with Secure Boot enabled, BIOS 1.19 and embedded controller N4OHT43W (1.13).
 
 | Area | Verified result |
 |---|---|
+| Display | Intermittent horizontal bands in Brave and Ghostty did not recur during brief tests at 60 Hz or after returning to 120 Hz. Fixed 120 Hz is active and saved. The cause remains open. |
 | Camera | GNOME Camera streamed at 1920 × 1080. The motion test showed clean video without ghosting, colored streaks or flicker. |
 | Driver | The signed `thinkpad-ipu7/1.0` DKMS module is loaded. The original override remains available on `7.0.0-48-generic`. |
 | Image processing | PipeWire 1.6.2 uses the local libcamera 0.8.0 plugin and `warm-highlights`. |
 | Audio | Headphone playback passed a silent stereo test after a service restart interrupted Lollypop. The built-in microphone is detected. |
 | Power | Battery energy was rising during the latest check. Intermittent USB-C charging loss remains unresolved. |
+
+### Built-in display investigation
+
+On December 24, occasional horizontal bands appeared in Brave and Ghostty on the Samsung ATNA40HQ09-0 OLED at fixed 120 Hz. The first reports came the day after Ubuntu upgraded the kernel from `7.0.0-48-generic` to `7.0.0-56-generic`. There was no reliable trigger.
+
+No bands appeared during a one-minute trial at 60 Hz, several more minutes at 60 Hz or the first few minutes back at 120 Hz. Resolution stayed at 2880 × 1800 with 200% scaling. Intel Panel Replay and selective fetch were active at both rates. Variable refresh was off. The logs showed no new graphics faults during the comparison. The selective fetch warning at startup also appeared on the older kernel.
+
+**Keep 120 Hz for normal use** and watch for a recurrence after sleep. The short tests could not establish whether refresh rate, resume or the Intel driver caused the bands. If they return, record the time and what was moving on screen before changing settings. No kernel options were changed. See the [display investigation](display-2026-12-24.md) for the driver findings and a possible one-boot test with Panel Replay disabled.
 
 ### Camera investigation
 
@@ -32,7 +41,7 @@ Restarting PipeWire at 20:13 stopped Lollypop playback. PipeWire, PipeWire Pulse
 
 - **Incorrect status.** With nothing connected on `7.0.0-48-generic`, Linux reported charging at 0 W while stored energy fell from 47.79 to 47.34 Wh in four minutes. The indication cleared after the update and reboot. The new kernel includes an [ACPI battery fix](https://lkml.iu.edu/2610.1/15464.html). The test could not separate the effects of the fix and the reboot.
 - **Power loss.** The Lenovo 65 W adapter initially dropped out after nine seconds on `7.0.0-56-generic`. The Apple 20 W and StarTech 65 W tests both showed sustained charging. After the power-button reset, the Lenovo adapter passed a same-port reconnect test at 94% battery. Energy rose from 54.38 to 54.78 Wh over 96 seconds. That lower-load test leaves the original cause open.
-- **Latest boot.** All three USB-C ports registered. Battery energy rose from 53.82 to 54.08 Wh between 20:17:28 and 20:18:20 EST. USB-C power query errors and kernel warnings recurred during this boot. If the indicator looks wrong, compare `/sys/class/power_supply/BAT0/energy_now` over several minutes.
+- **December 23 evening boot.** All three USB-C ports registered. Battery energy rose from 53.82 to 54.08 Wh between 20:17:28 and 20:18:20 EST. USB-C power query errors and kernel warnings recurred during this boot. If the indicator looks wrong, compare `/sys/class/power_supply/BAT0/energy_now` over several minutes.
 - **Fixes to track.** An [upstream USB-C initialization change](https://github.com/torvalds/linux/commit/2542613815381e090d5036d5751ab5e2fd9f8b07) retries the `PPM init failed` error seen on earlier boots. [Lenovo identified EC 44W](https://github.com/fwupd/firmware-lenovo/issues/658#issuecomment-7933419599) as a fix for incorrect connector detection. Its effect on this laptop’s charging remains untested.
 
 See the [charging measurements and reset test](charging-2026-12-23.md) and [Ubuntu bug 2160496](https://bugs.launchpad.net/bugs/2160496).
