@@ -45,6 +45,15 @@ bash Mos/tests/touchpad-settings.sh
 
 The checked-in Ghostty source and build live under `ghostty-pixel-scroll/`. The two port scripts reproduce the custom source from the Ubuntu archives in `inputs/`. Keep a previous working build when testing a rebuild. [Ghostty build and update guide](ghostty-pixel-scroll/README.md)
 
+## USB-C charging investigation (December 23, 2026)
+
+On this X1 Carbon Gen 14 (21V8, Ubuntu 26.04.1), kernel `7.0.0-48-generic` reported charging at 0 W with nothing connected. Battery energy fell from 47.79 to 47.34 Wh in four minutes. If the indicator looks wrong, check whether `/sys/class/power_supply/BAT0/energy_now` rises over several minutes.
+
+- **Ubuntu kernel.** The false indication cleared after updating to `7.0.0-56-generic` and rebooting. This build includes an [ACPI battery fix](https://lkml.iu.edu/2610.1/15464.html), but the laptop still switched to battery after nine seconds with the Lenovo 65 W charger connected. [Ubuntu bug 2160496](https://bugs.launchpad.net/bugs/2160496) reports similar symptoms. Linux 7.4 adds [USB-C initialization retries](https://github.com/torvalds/linux/commit/2542613815381e090d5036d5751ab5e2fd9f8b07) for `PPM init failed`, a separate error seen on earlier boots.
+- **Lenovo firmware.** The laptop ran BIOS 1.19 and embedded controller 43W (1.13). [Lenovo expects 44W to fix incorrect USB-C connector detection](https://github.com/fwupd/firmware-lenovo/issues/658#issuecomment-7933419599). It was pending on LVFS. Its effect on charging remains unverified.
+
+**Workaround.** The StarTech 2210GCN held the same 20 V, 3.25 A profile for two minutes and raised the battery from 82% to 84%. The Apple 20 W adapter also charged reliably during testing. The cause of the Lenovo dropout remains unresolved.
+
 ## Recover on a fresh ThinkPad
 
 These steps recreate the project’s maintenance configuration on an **x86-64 ThinkPad X1 Carbon Gen 14 (Lenovo 21V8)** running **Ubuntu 26.04 LTS with GNOME**. The saved desktop entry and camera config use the original login and path, `/home/hagiopol/projects/ThinkPad-System-Maintenance`. Use that path for a like-for-like restore. For a different login, adjust the absolute paths in the Ghostty desktop entry and the libcamera configuration before restoring links.
