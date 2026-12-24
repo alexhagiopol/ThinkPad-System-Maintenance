@@ -1,41 +1,69 @@
 # ThinkPad system maintenance
 
-## What’s customized on this ThinkPad
+This repository contains the desktop configuration, camera fixes and [recovery instructions](#recover-on-a-fresh-thinkpad) for a Lenovo ThinkPad X1 Carbon Gen 14 (21V8). The [original hardware audit](audit.md) records the initial setup.
 
-- **Terminal and Codex.** Ubuntu opens a patched Ghostty with smooth touchpad and mouse-wheel scrolling and the Catppuccin Mocha theme. Smooth scrollback works with a completed text selection. Codex opens in inline mode so its transcript uses Ghostty’s scrollback.
-- **Desktop shortcuts.** The Copilot key opens Activities Overview, just like the Windows key. Ctrl+Left and Ctrl+Right switch workspaces.
-- **VS Code.** Built-in AI features are disabled, the right sidebar starts hidden, and Ctrl+Shift+C copies text.
-- **Brave.** Private and Tor windows are disabled, and the browser policy installs LeechBlock NG.
-- **Scrolling.** Mos changes two-finger scroll distance and smoothing across GNOME. It can also add glide to an external mouse wheel and adjust the two devices’ scroll directions separately.
-- **Camera.** A Dracut drop-in includes the IPU7 firmware in the boot image. A signed capture fix applies to `7.0.0-48-generic`. PipeWire 1.6.2 uses a plugin built against libcamera 0.8.0, with the `warm.yaml` profile for color, brightness, and dark corners.
+## Machine status on December 23, 2026
 
-This project holds the configuration and build sources for the ThinkPad’s customizations. See [the original audit](audit.md) for the initial hardware checks.
+Ubuntu 26.04.1 LTS is running `7.0.0-56-generic` with Secure Boot enabled, BIOS 1.19 and embedded controller N4OHT43W (1.13).
+
+| Area | Verified result |
+|---|---|
+| Camera | GNOME Camera streamed at 1920 × 1080. The motion test showed clean video without ghosting, colored streaks or flicker. |
+| Driver | The signed `thinkpad-ipu7/1.0` DKMS module is loaded. The original override remains available on `7.0.0-48-generic`. |
+| Image processing | PipeWire 1.6.2 uses the local libcamera 0.8.0 plugin and `warm-highlights`. |
+| Audio | Headphone playback passed a silent stereo test after a service restart interrupted Lollypop. The built-in microphone is detected. |
+| Power | Battery energy was rising during the latest check. Intermittent USB-C charging loss remains unresolved. |
+
+### Camera investigation
+
+The kernel update left the original capture fix on the older kernel. Both Ubuntu’s camera pipeline and the local libcamera build showed fragments of earlier frames on moving objects. Reapplying the IPU7 buffer synchronization fix through DKMS cleared the artifacts. After enrollment and reboot, the running driver matched the signed build (`9C21AD0BB0155D24C79B707`). The firmware loaded and the IMX471 sensor registered. The same sensor crop warnings appeared on the older working kernel.
+
+DKMS rebuilds and signs the module on compatible Ubuntu `7.0.0-*-generic` updates. It checks the packaged IPU7 capture and core revisions and the required kernel symbol. It skips the legacy kernel and incompatible targets. **After a kernel update**, run the [driver checks](#checks-and-maintenance) and repeat the motion test. If the packaged driver changes, test it before adapting the patch. See the [IPU7 guide](ipu7/README.txt) for enrollment, source provenance and rollback.
+
+The earlier `warm` profile washed out bright areas. The selected [warm-highlights profile](libcamera/tuning/warm-highlights.yaml) preserves its color balance and corner correction, reduces the brightness multiplier from 1.5 to 1.2 and gives bright areas more weight when limiting exposure. See the [tuning guide](libcamera/README.md) for the settings and how to switch back.
+
+### Audio after the camera change
+
+Restarting PipeWire at 20:13 stopped Lollypop playback. PipeWire, PipeWire PulseAudio and WirePlumber recovered. A five-second silent GStreamer test through the same PulseAudio interface reached both headphone channels at 48 kHz. The hardware playback counter advanced and PipeWire reported zero errors. The test covered routing and data flow. Audible quality and microphone capture were not tested.
+
+**Finish calls and pause playback before switching profiles.** Some apps need playback restarted manually. To save a profile without interrupting audio, use `bash libcamera/tuning/select.sh warm-highlights --stage`. It takes effect the next time the media services start.
+
+### USB-C charging investigation
+
+- **Incorrect status.** With nothing connected on `7.0.0-48-generic`, Linux reported charging at 0 W while stored energy fell from 47.79 to 47.34 Wh in four minutes. The indication cleared after the update and reboot. The new kernel includes an [ACPI battery fix](https://lkml.iu.edu/2610.1/15464.html). The test could not separate the effects of the fix and the reboot.
+- **Power loss.** The Lenovo 65 W adapter initially dropped out after nine seconds on `7.0.0-56-generic`. The Apple 20 W and StarTech 65 W tests both showed sustained charging. After the power-button reset, the Lenovo adapter passed a same-port reconnect test at 94% battery. Energy rose from 54.38 to 54.78 Wh over 96 seconds. That lower-load test leaves the original cause open.
+- **Latest boot.** All three USB-C ports registered. Battery energy rose from 53.82 to 54.08 Wh between 20:17:28 and 20:18:20 EST. USB-C power query errors and kernel warnings recurred during this boot. If the indicator looks wrong, compare `/sys/class/power_supply/BAT0/energy_now` over several minutes.
+- **Fixes to track.** An [upstream USB-C initialization change](https://github.com/torvalds/linux/commit/2542613815381e090d5036d5751ab5e2fd9f8b07) retries the `PPM init failed` error seen on earlier boots. [Lenovo identified EC 44W](https://github.com/fwupd/firmware-lenovo/issues/658#issuecomment-7933419599) as a fix for incorrect connector detection. Its effect on this laptop’s charging remains untested.
+
+See the [charging measurements and reset test](charging-2026-12-23.md) and [Ubuntu bug 2160496](https://bugs.launchpad.net/bugs/2160496).
+
+## Desktop configuration
 
 | Area | Edit or maintain here | How it takes effect |
 |---|---|---|
-| Ghostty | [Build and launcher](ghostty-pixel-scroll/README.md), [preferences](ghostty-pixel-scroll/config.ghostty) | The shell command, desktop entry, and Ghostty config link here. The current build is selected by the current symlink in the Ghostty folder. |
-| Default terminal | [Ubuntu terminal preference](desktop/ubuntu-xdg-terminals.list) | Ubuntu reads a link at ~/.config/ubuntu-xdg-terminals.list. |
-| Codex inline mode | [Codex launcher](ghostty-pixel-scroll/codex-inline.sh) | ~/.local/bin/codex links here and invokes the current official Codex binary. |
-| GNOME shortcuts | [Shortcut settings](desktop/gnome-settings.sh) | GNOME stores shortcuts in dconf. Run the script with --check to verify or --apply from the desktop session to restore them. |
-| VS Code | [User settings and shortcuts](desktop/vscode/) | The VS Code user files link here. If an editor replaces a symlink on save, the verification script reports the mismatch. |
-| Brave | [Managed policy](desktop/brave/private-windows-and-leechblock.json) | Brave reads the root-owned copy under /etc/brave/policies/managed. Apply changes to that file with sudo install. |
+| Ghostty | [Build and launcher](ghostty-pixel-scroll/README.md), [preferences](ghostty-pixel-scroll/config.ghostty) | The `current` symlink selects the patched build with smooth scrolling and Catppuccin Mocha. |
+| Default terminal | [Ubuntu terminal preference](desktop/ubuntu-xdg-terminals.list) | Ubuntu reads the link at `~/.config/ubuntu-xdg-terminals.list`. |
+| Codex | [Optional inline launcher](ghostty-pixel-scroll/codex-inline.sh) | The laptop launches the standalone binary directly. The restore script selects the inline wrapper. |
+| GNOME shortcuts | [Shortcut settings](desktop/gnome-settings.sh) | Copilot opens Activities Overview. Ctrl+Left and Ctrl+Right switch workspaces. |
+| VS Code | [User settings and shortcuts](desktop/vscode/) | Built-in AI features are disabled, the right sidebar starts hidden and Ctrl+Shift+C copies text. |
+| Brave | [Managed policy](desktop/brave/private-windows-and-leechblock.json) | The policy disables private and Tor windows and installs LeechBlock NG. |
 | Mos | [App and backends](Mos/README.md) | GNOME Shell loads the touchpad filter for this account. Smooth Scroll Linux handles external mouse wheels through a system service. |
-| Camera | [libcamera build and tuning](libcamera/README.md), [IPU7 driver](ipu7/README.txt) | The libcamera config and login timing override link here. The version switch and profile selector generate the active files from sources in this project. Installed binaries and the signed kernel override use their regular runtime paths. |
+| Camera | [libcamera build and tuning](libcamera/README.md), [IPU7 driver](ipu7/README.txt) | Dracut includes IPU7 firmware in the boot image. DKMS builds from a root-owned source copy. The profile selector copies the selected YAML into the user configuration. |
 
 ## Checks and maintenance
 
-Run the following to check the links, installed camera files, active profile, Brave policy, GNOME shortcuts, and Mos installation.
+Run commands from the project root. `bash verify.sh` checks the desktop links first, then the camera files, active profile, Brave policy, GNOME shortcuts and Mos installation.
 
-    bash ~/projects/ThinkPad-System-Maintenance/verify.sh
+**Known verification difference.** On this laptop `~/.local/bin/codex` points directly to the standalone binary. The [saved link list](desktop/links.tsv) expects the inline launcher, so `verify.sh` stops at that check. All other links matched and the remaining checks passed separately. Running `desktop/restore-links.sh --apply` would switch Codex back to the inline launcher.
 
-The running IPU7 override and boot image have separate checks. `repair.sh --check` verifies that the signed override is selected and running. `boot-firmware.sh --check` compares the copy in the current boot image with the installed firmware.
+The running IPU7 override and boot image have separate checks. The DKMS check verifies the selected module, signing key, enrollment and running driver. On `7.0.0-48-generic` use `bash ipu7/repair.sh --check` for the older override. `boot-firmware.sh --check` compares the copy in the current boot image with the installed firmware.
 
 ```bash
-bash ipu7/repair.sh --check
+sudo bash ipu7/dkms/setup.sh --check
 sudo bash ipu7/boot-firmware.sh --check
 ```
 
-Run the repository tests from the project directory. The maintenance tests use temporary installations, simulated service failures, and a sample boot image. They require `cpio` and `lsinitrd`. The Mos tests cover the touchpad filter and wheel helper.
+Run the repository tests from the project directory. The maintenance tests cover rollback, boot firmware, DKMS source preparation and simulated kernel updates. They require `cpio` and `lsinitrd`. The Mos tests cover the touchpad filter and wheel helper.
 
 ```bash
 python3 tests/maintenance.py
@@ -44,15 +72,6 @@ bash Mos/tests/touchpad-settings.sh
 ```
 
 The checked-in Ghostty source and build live under `ghostty-pixel-scroll/`. The two port scripts reproduce the custom source from the Ubuntu archives in `inputs/`. Keep a previous working build when testing a rebuild. [Ghostty build and update guide](ghostty-pixel-scroll/README.md)
-
-## USB-C charging investigation (December 23, 2026)
-
-On this X1 Carbon Gen 14 (21V8, Ubuntu 26.04.1), kernel `7.0.0-48-generic` reported charging at 0 W with nothing connected. Battery energy fell from 47.79 to 47.34 Wh in four minutes. If the indicator looks wrong, check whether `/sys/class/power_supply/BAT0/energy_now` rises over several minutes.
-
-- **Ubuntu kernel.** The false indication cleared after updating to `7.0.0-56-generic` and rebooting. This build includes an [ACPI battery fix](https://lkml.iu.edu/2610.1/15464.html), but the laptop still switched to battery after nine seconds with the Lenovo 65 W charger connected. [Ubuntu bug 2160496](https://bugs.launchpad.net/bugs/2160496) reports similar symptoms. Linux 7.4 adds [USB-C initialization retries](https://github.com/torvalds/linux/commit/2542613815381e090d5036d5751ab5e2fd9f8b07) for `PPM init failed`, a separate error seen on earlier boots.
-- **Lenovo firmware.** The laptop ran BIOS 1.19 and embedded controller 43W (1.13). [Lenovo expects 44W to fix incorrect USB-C connector detection](https://github.com/fwupd/firmware-lenovo/issues/658#issuecomment-7933419599). It was pending on LVFS. Its effect on charging remains unverified.
-
-**Workaround.** The StarTech 2210GCN held the same 20 V, 3.25 A profile for two minutes and raised the battery from 82% to 84%. The Apple 20 W adapter also charged reliably during testing. The cause of the Lenovo dropout remains unresolved.
 
 ## Recover on a fresh ThinkPad
 
@@ -124,7 +143,7 @@ cd ..
 
 For a later Ubuntu Ghostty revision, see the [patch and rebuild notes](ghostty-pixel-scroll/README.md). Ubuntu’s packaged build remains available at `/usr/bin/ghostty`.
 
-**Codex.** The linked `codex-inline.sh` passes `tui.alternate_screen="never"` to the official binary. Open a new Ghostty window, run `codex`, and verify that the transcript scrolls like shell history. To continue an existing thread in inline mode, exit it and use `codex resume --last` from the same directory.
+**Codex.** The link installer selects `codex-inline.sh` for Ghostty scrollback. To match the direct launcher currently on this laptop, follow the [standalone launcher instructions](ghostty-pixel-scroll/README.md#codex-terminal-scrolling). This produces the [verification difference](#checks-and-maintenance) described above.
 
 **VS Code.** Open a new window after linking the settings. Check that the right sidebar starts hidden and Copilot Chat is disabled. Select some text in an editor and press **Ctrl+Shift+C**. It should copy the text without opening a separate terminal. The linked [settings](desktop/vscode/settings.json) and [keybindings](desktop/vscode/keybindings.json) record the exact changes.
 
@@ -159,7 +178,14 @@ If the simulation passes and shows missing capture packages, run `bash gpu-camer
 
 On this ThinkPad with Dracut, run `sudo bash ipu7/boot-firmware.sh --install` to include Ubuntu’s IPU7 firmware in the boot image. The installer checks the archive against the installed firmware and restores the previous image if the rebuild fails. The recovery guide covers live recovery and rollback. [IPU7 recovery guide](ipu7/README.txt)
 
-If video streams but still shows the capture artifacts, and the machine is running **exactly `7.0.0-48-generic`**, follow the [IPU7 driver guide](ipu7/README.txt). Run `bash ipu7/repair.sh` from your desktop terminal and follow the enrollment prompts. After enrolling the certificate and rebooting, run the installer again to install the override, then reboot and run `bash ipu7/repair.sh --check`. The script checks the stock module revision and Secure Boot state and verifies the shipped signature. The original signing key was discarded. For any newer kernel, test the stock driver and leave the old override unused. [Ubuntu Secure Boot documentation](https://documentation.ubuntu.com/security/security-features/platform-protections/secure-boot/)
+If moving objects leave colored streaks or fragments of earlier frames, see the [IPU7 guide](ipu7/README.txt). On `7.0.0-56-generic` and compatible kernels, install the matching headers and run the installer from a desktop terminal. The installer creates or reuses Ubuntu’s machine signing key. The private key stays on the laptop.
+
+```bash
+sudo apt install build-essential "linux-headers-$(uname -r)"
+sudo bash ipu7/dkms/setup.sh --install
+```
+
+Follow the [Ubuntu Secure Boot](https://documentation.ubuntu.com/security/security-features/platform-protections/secure-boot/) enrollment prompts on the first restart. Run the checks above and repeat the motion test. Kernel updates rebuild the fix automatically when the IPU7 source revisions and headers match. A changed driver needs a fresh stock camera test. For `7.0.0-48-generic` use the legacy instructions in the IPU7 guide.
 
 ### 6. Restore camera processing and tuning
 
@@ -175,13 +201,13 @@ sudo apt install --no-install-recommends build-essential meson ninja-build \
   libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev
 
 bash libcamera/rebuild-system.sh
-install -D -m 0600 libcamera/tuning/warm.yaml \
+install -D -m 0600 libcamera/tuning/warm-highlights.yaml \
   ~/.config/libcamera/ipa/softisp/imx471.yaml
 ```
 
-The rebuild verifies a staged installation before replacing the active one and keeps a copy of the previous build. The `warm.yaml` profile restores warmer colors, brighter midtones, and lens shading correction.
+The rebuild verifies a staged installation before replacing the active one and keeps a copy of the previous build. The `warm-highlights.yaml` profile retains the warm color balance and lens shading correction while reducing exposure in bright scenes.
 
-Close camera apps and calls, then run `bash libcamera/switch.sh enable`. It selects the rebuilt plugin for both PipeWire and WirePlumber and restores their prior settings if the restart fails. Audio pauses briefly. Open GNOME Camera and check the 1920 × 1080 feed for color, highlights, and motion. Use `bash libcamera/switch.sh rollback` to return to Ubuntu’s camera plugin. [Camera build and tuning guide](libcamera/README.md)
+Close camera apps, finish calls and pause audio before running `bash libcamera/switch.sh enable`. It selects the rebuilt plugin for both PipeWire and WirePlumber and restores their prior settings if the restart fails. Open GNOME Camera and check the 1920 × 1080 feed for color, highlights, and motion. Use `bash libcamera/switch.sh rollback` to return to Ubuntu’s camera plugin. [Camera build and tuning guide](libcamera/README.md)
 
 ### 7. Restore Mos scrolling
 
@@ -199,4 +225,4 @@ After updating the wheel helper source, refresh the installed copy with `bash Mo
 bash verify.sh
 ```
 
-This checks the saved setup, including the Brave policy, libcamera build, and Mos backends. If you skipped some customizations, check the others independently with `bash desktop/restore-links.sh --check`, `bash desktop/gnome-settings.sh --check`, `ghostty +validate-config`, and `bash Mos/diagnose-scroll.sh`. For a live check, confirm that **Ctrl+Alt+T** opens the patched Ghostty, the Copilot key opens Activities Overview, and GNOME Camera shows a usable feed.
+See [checks and maintenance](#checks-and-maintenance) for the separate kernel checks and the direct Codex launcher exception. If you skipped some customizations, check the others independently with `bash desktop/restore-links.sh --check`, `bash desktop/gnome-settings.sh --check`, `ghostty +validate-config`, and `bash Mos/diagnose-scroll.sh`. For a live check, confirm that **Ctrl+Alt+T** opens the patched Ghostty, the Copilot key opens Activities Overview, and GNOME Camera shows a usable feed.

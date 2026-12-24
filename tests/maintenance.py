@@ -148,6 +148,43 @@ printf 'new boot image' > "$BOOT_IMAGE"
         assert image.read_text() == "new boot image"
         print("IPU7 driver: a failed boot image rebuild or verification restores the previous image.")
 
+        dkms = repo / "ipu7/dkms"
+        source = work / "capture"
+        run(["bash", str(dkms / "prepare.sh"), str(source)], work, env)
+        queue = (source / "ipu7-isys-queue.c").read_text()
+        assert queue.count(".buf_finish = x1_capture_sync") == 1
+        assert queue.count("x1_capture_sync(vb);") == 1
+        assert "intel-ipu7-objs" not in (source / "Kbuild").read_text()
+        write(tools / "modinfo", '#!/bin/bash\ncat "$3"\n', True)
+        compatibility = ["bash", "-c", """
+            set -eu
+            install_tree=$TEST_DIR/modules
+            dkms_tree=$TEST_DIR/dkms
+            kernelver=$1 arch=x86_64
+            source capture/dkms.conf
+            [[ $AUTOINSTALL == yes && $kernelver =~ $BUILD_EXCLUSIVE_KERNEL ]]
+        """, "test-dkms"]
+        def fixture(kernel):
+            tree = work / "modules" / kernel
+            ipu = tree / "kernel/drivers/staging/media/ipu7"
+            write(ipu / "intel-ipu7-isys.ko.zst", "BBA403B7CAFDF4F80D95AC3")
+            write(ipu / "intel-ipu7.ko.zst", "298EC23490B8CA87B7E456A")
+            write(tree / "build/Module.symvers", "0x097e38cd ipu7_dma_sync_sgtable")
+            return tree, ipu
+
+        for kernel in ("7.0.0-48-generic", "7.1.0-57-generic"):
+            fixture(kernel)
+            run(compatibility + [kernel], work, env, False)
+        kernel = "7.0.0-57-generic"
+        for changed in ("kernel/drivers/staging/media/ipu7/intel-ipu7-isys.ko.zst",
+                        "kernel/drivers/staging/media/ipu7/intel-ipu7.ko.zst",
+                        "build/Module.symvers", "updates/thinkpad-ipu7/intel-ipu7-isys.ko"):
+            tree, _ = fixture(kernel)
+            run(compatibility + [kernel], work, env)
+            write(tree / changed, "different")
+            run(compatibility + [kernel], work, env, False)
+        print("IPU7 DKMS: compatible update accepted, incompatible drivers and legacy overrides skipped.")
+
 
 if __name__ == "__main__":
     main()

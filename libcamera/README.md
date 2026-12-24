@@ -1,43 +1,43 @@
 # ThinkPad IMX471 camera
 
-This account uses libcamera v0.8.0 under ~/.local/opt/thinkpad-libcamera-0.8.0 with the PipeWire 1.6.2 camera plugin rebuilt for that version. Ubuntu updates do not maintain these local binaries. Recheck compatibility after PipeWire upgrades.
+PipeWire 1.6.2 and WirePlumber load the local camera plugin through their `60-camera-08.conf` service drop-ins. The plugin uses libcamera 0.8.0 under `~/.local/opt/thinkpad-libcamera-0.8.0`. Ubuntu updates do not maintain these local binaries. Check `pipewire --version` after upgrades. Direct libcamera clients still use Ubuntu’s libraries.
 
-The two 60-camera-08.conf files in ~/.config/systemd/user select this camera plugin for PipeWire and WirePlumber. The other plugins come from Ubuntu. Direct libcamera clients still use Ubuntu's libraries. The profile at ~/.config/libcamera/ipa/softisp/imx471.yaml started as a copy of the simple profile.
+## Active profile
 
-Close camera clients and calls before changing versions. Audio pauses briefly.
+The [warm-highlights profile](tuning/warm-highlights.yaml) is installed at `~/.config/libcamera/ipa/softisp/imx471.yaml`. It retains the color balance and lens shading correction of `warm`. Lower gain and tighter exposure limits help preserve highlight detail. Compare your face and a bright textured surface in the same frame.
 
-To restore the Ubuntu camera plugin, run
+| Setting | `warm` | `warm-highlights` |
+|---|---:|---:|
+| Brightness multiplier before gamma correction | 1.5 | 1.2 |
+| Relative luminance target | 0.35 | 0.25 |
+| Percentiles used for the upper exposure constraint | 85–93 | 97–99.8 |
+| Upper luminance target | 0.93 | 0.80 |
+| Estimated corner gain | 1.70 | 1.70 |
 
-    bash ~/projects/ThinkPad-System-Maintenance/libcamera/switch.sh rollback
+**Close camera apps, finish calls and pause playback first.** Both the profile selector and the plugin switch restart PipeWire and WirePlumber. This can stop playback until you resume it manually. Append `--stage` to either command to defer activation until the next login.
 
-To re-enable the local build, run
+From the project root, select the current profile with
 
-    bash ~/projects/ThinkPad-System-Maintenance/libcamera/switch.sh enable
+```bash
+bash libcamera/tuning/select.sh warm-highlights
+```
 
-Use `rebuild-system.sh` with the build dependencies in the main recovery guide.
-It verifies the rebuilt library and plugin before replacing the active installation
-and saves the previous build. Close camera clients before running the rebuild.
-Switching versions requires no rebuild. If a service restart fails during the
-switch, the script restores the previous drop-ins.
+If faces look too dark, use `bash libcamera/tuning/select.sh warm`. The [tuning directory](tuning/) also contains `original`, `highlights`, `balanced`, `brighter`, `vivid`, `indoor` and `lift`. The selector preserves unrecognized local edits. For a fresh install, follow the [recovery steps](../README.md#6-restore-camera-processing-and-tuning).
 
-### Camera brightness and color
+## Camera plugin
 
-For a brighter image with stronger color in all apps using the PipeWire camera, close camera apps and calls, then run the following in your desktop session. Audio pauses briefly.
+To use Ubuntu’s stock plugin, run
 
-    bash ~/projects/ThinkPad-System-Maintenance/libcamera/tuning/select.sh vivid
+```bash
+bash libcamera/switch.sh rollback
+```
 
-Compared with `brighter`, `vivid` raises the automatic luminance target from 0.20 to 0.25 and increases chroma by 14% in the color matrix. The highlight limit still applies. Compare skin tones and bright backgrounds under the same lighting. To restore the previous profile, run
+To re-enable the local plugin, run
 
-    bash ~/projects/ThinkPad-System-Maintenance/libcamera/tuning/select.sh brighter
+```bash
+bash libcamera/switch.sh enable
+```
 
-If faces still look dark, try the indoor profile. It keeps the vivid color settings, raises the luminance target to 0.35, and bases the exposure ceiling on the 85th–93rd percentiles instead of the 95th–98th. Small bright areas such as windows may lose detail. Run the following with calls and camera apps closed. To revert, replace `indoor` with `vivid`.
+Switching plugins needs no rebuild. If a restart fails, the switch restores the previous service drop-ins. When rebuilding, `rebuild-system.sh` verifies the staged library and plugin and saves the previous installation.
 
-    bash ~/projects/ThinkPad-System-Maintenance/libcamera/tuning/select.sh indoor
-
-If the indoor profile still looks dark, `lift` scales its color matrix by 1.5 before gamma correction. This boosts dark and midtone detail independently of automatic exposure, but can make noise and clipped highlights more visible. Close camera apps and calls before switching. Replace `lift` with `indoor` to undo the boost.
-
-    bash ~/projects/ThinkPad-System-Maintenance/libcamera/tuning/select.sh lift
-
-For a blue cast and dark corners, `warm` adjusts the red, green and blue output of `lift` and applies radial lens shading correction. The estimated gain rises from 1.0 at the center to 1.70 at the corners before gamma correction. These are trial values for indoor lighting. Check an evenly lit neutral wall for a color cast and bright edges. Close camera apps and calls before switching. Replace `warm` with `lift` to undo both changes.
-
-    bash ~/projects/ThinkPad-System-Maintenance/libcamera/tuning/select.sh warm
+The kernel capture fix is independent of the plugin. If motion leaves fragments of earlier frames on both pipelines, check the [IPU7 driver](../ipu7/README.txt).

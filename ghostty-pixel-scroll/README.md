@@ -21,8 +21,10 @@ The themes and shell integration shipped with the selected build are located thr
 
 ## Codex terminal scrolling
 
-The ~/.local/bin/codex link points to codex-inline.sh. The launcher selects inline mode so the thread uses Ghostty’s scrollback. It follows the official Codex current binary as Codex updates.
+The desktop link installer points `~/.local/bin/codex` at `codex-inline.sh`. That wrapper runs the standalone binary in inline mode so the thread uses Ghostty’s scrollback.
 
-To restore the original launcher link, run
+The laptop currently links to the standalone binary directly. To restore that link after running the desktop installer, use
 
     ln -sfnT "$HOME/.codex/packages/standalone/current/bin/codex" "$HOME/.local/bin/codex"
+
+The repository’s link check expects the wrapper and reports the direct link as a difference.

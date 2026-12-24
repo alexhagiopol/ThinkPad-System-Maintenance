@@ -5,7 +5,7 @@ if [[ $# -lt 1 || $# -gt 2 || ( $# == 2 && $2 != --stage ) ]]; then
     exit 2
 fi
 cd "$(dirname "$0")"
-profiles=(original highlights balanced brighter vivid indoor lift warm)
+profiles=(original highlights balanced brighter vivid indoor lift warm warm-highlights)
 dest="$HOME/.config/libcamera/ipa/softisp/imx471.yaml"
 valid=false
 known=false
