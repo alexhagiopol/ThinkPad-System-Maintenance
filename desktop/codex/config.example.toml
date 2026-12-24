@@ -1,0 +1,11 @@
+# Portable defaults for ~/.codex/config.toml. Keep machine-specific settings local.
+model = "gpt-6.3-astra"
+model_reasoning_effort = "high"
+
+[tui]
+alternate_screen = "never"
+terminal_title = ["activity", "thread-name", "project-name", "five-hour-limit"]
+sidebar_width_percent = 43
+
+[notice]
+hide_rate_limit_model_nudge = true

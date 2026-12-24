@@ -52,7 +52,7 @@ See the [charging measurements and reset test](charging-2026-12-23.md) and [Ubun
 |---|---|---|
 | Ghostty | [Build and launcher](ghostty-pixel-scroll/README.md), [preferences](ghostty-pixel-scroll/config.ghostty) | The `current` symlink selects the patched build with smooth scrolling and Catppuccin Mocha. |
 | Default terminal | [Ubuntu terminal preference](desktop/ubuntu-xdg-terminals.list) | Ubuntu reads the link at `~/.config/ubuntu-xdg-terminals.list`. |
-| Codex | [Optional inline launcher](ghostty-pixel-scroll/codex-inline.sh) | The laptop launches the standalone binary directly. The restore script selects the inline wrapper. |
+| Codex | [Portable preferences](desktop/codex/config.example.toml), [inline launcher](ghostty-pixel-scroll/codex-inline.sh) | The user config keeps Ghostty scrollback working even if a Codex update replaces the launcher. |
 | GNOME shortcuts | [Shortcut settings](desktop/gnome-settings.sh) | Copilot opens Activities Overview. Ctrl+Left and Ctrl+Right switch workspaces. |
 | VS Code | [User settings and shortcuts](desktop/vscode/) | Built-in AI features are disabled, the right sidebar starts hidden and Ctrl+Shift+C copies text. |
 | Brave | [Managed policy](desktop/brave/private-windows-and-leechblock.json) | The policy disables private and Tor windows and installs LeechBlock NG. |
@@ -63,7 +63,7 @@ See the [charging measurements and reset test](charging-2026-12-23.md) and [Ubun
 
 Run commands from the project root. `bash verify.sh` checks the desktop links first, then the camera files, active profile, Brave policy, GNOME shortcuts and Mos installation.
 
-**Known verification difference.** On this laptop `~/.local/bin/codex` points directly to the standalone binary. The [saved link list](desktop/links.tsv) expects the inline launcher, so `verify.sh` stops at that check. All other links matched and the remaining checks passed separately. Running `desktop/restore-links.sh --apply` would switch Codex back to the inline launcher.
+**After a Codex update**, `verify.sh` may report that `~/.local/bin/codex` now points directly to the standalone binary. The check covers the launcher link only. With `alternate_screen = "never"` under `[tui]` in the user config, both launchers preserve Ghostty scrollback. See [Codex terminal scrolling](ghostty-pixel-scroll/README.md#codex-terminal-scrolling).
 
 The running IPU7 override and boot image have separate checks. The DKMS check verifies the selected module, signing key, enrollment and running driver. On `7.0.0-48-generic` use `bash ipu7/repair.sh --check` for the older override. `boot-firmware.sh --check` compares the copy in the current boot image with the installed firmware.
 
@@ -111,7 +111,21 @@ If the parent repo is already cloned, run `git submodule update --init --recursi
 
 Install the [standalone Codex CLI](https://developers.openai.com/codex/cli) and the [Ubuntu package for VS Code](https://code.visualstudio.com/docs/setup/linux). The Codex wrapper expects the standalone binary at `~/.codex/packages/standalone/current/bin/codex`.
 
-From the project directory, run the link installer. It checks the source files and prepares the destination directories before replacing links. Files it replaces are saved under `~/.thinkpad-settings-backup.*`.
+**Codex preferences.** On a fresh installation, run this from the project root before starting Codex. It creates a private copy of the [portable settings](desktop/codex/config.example.toml) and refuses to overwrite an existing file.
+
+```bash
+(
+  umask 077
+  mkdir -p "$HOME/.codex"
+  cp --update=none-fail -T desktop/codex/config.example.toml "$HOME/.codex/config.toml"
+)
+```
+
+If `~/.codex/config.toml` already exists, merge the settings you want into the matching sections. Place the model and reasoning effort before the first table header. For smooth scrolling alone, set `alternate_screen = "never"` under `[tui]` and restart Codex. The template also saves the terminal title, sidebar width and rate-limit notice preference.
+
+Keep the live config separate from Git. Codex can add local project paths, trust decisions and onboarding state to it. To save future changes, edit only the portable preferences in the template. Sign in separately on each machine. [Codex configuration guide](https://developers.openai.com/codex/config-basic)
+
+**Desktop links.** From the project directory, run the link installer. It checks the source files and prepares the destination directories before replacing links. Files it replaces are saved under `~/.thinkpad-settings-backup.*`.
 
 ```bash
 bash desktop/restore-links.sh --apply
@@ -151,8 +165,6 @@ cd ..
 ```
 
 For a later Ubuntu Ghostty revision, see the [patch and rebuild notes](ghostty-pixel-scroll/README.md). Ubuntu’s packaged build remains available at `/usr/bin/ghostty`.
-
-**Codex.** The link installer selects `codex-inline.sh` for Ghostty scrollback. To match the direct launcher currently on this laptop, follow the [standalone launcher instructions](ghostty-pixel-scroll/README.md#codex-terminal-scrolling). This produces the [verification difference](#checks-and-maintenance) described above.
 
 **VS Code.** Open a new window after linking the settings. Check that the right sidebar starts hidden and Copilot Chat is disabled. Select some text in an editor and press **Ctrl+Shift+C**. It should copy the text without opening a separate terminal. The linked [settings](desktop/vscode/settings.json) and [keybindings](desktop/vscode/keybindings.json) record the exact changes.
 
@@ -234,4 +246,4 @@ After updating the wheel helper source, refresh the installed copy with `bash Mo
 bash verify.sh
 ```
 
-See [checks and maintenance](#checks-and-maintenance) for the separate kernel checks and the direct Codex launcher exception. If you skipped some customizations, check the others independently with `bash desktop/restore-links.sh --check`, `bash desktop/gnome-settings.sh --check`, `ghostty +validate-config`, and `bash Mos/diagnose-scroll.sh`. For a live check, confirm that **Ctrl+Alt+T** opens the patched Ghostty, the Copilot key opens Activities Overview, and GNOME Camera shows a usable feed.
+See [checks and maintenance](#checks-and-maintenance) for the separate kernel checks and what to do if a Codex update changes the launcher. If you skipped some customizations, check the others independently with `bash desktop/restore-links.sh --check`, `bash desktop/gnome-settings.sh --check`, `ghostty +validate-config`, and `bash Mos/diagnose-scroll.sh`. For a live check, confirm that **Ctrl+Alt+T** opens the patched Ghostty, the Copilot key opens Activities Overview, and GNOME Camera shows a usable feed.

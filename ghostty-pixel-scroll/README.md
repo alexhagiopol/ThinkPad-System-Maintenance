@@ -23,8 +23,6 @@ The themes and shell integration shipped with the selected build are located thr
 
 The desktop link installer points `~/.local/bin/codex` at `codex-inline.sh`. That wrapper runs the standalone binary in inline mode so the thread uses Ghostty’s scrollback.
 
-The laptop currently links to the standalone binary directly. To restore that link after running the desktop installer, use
+Codex updates can replace the wrapper link with a direct link to the standalone binary. Set `alternate_screen = "never"` under `[tui]` in `~/.codex/config.toml` and restart Codex to preserve inline scrolling with either launcher. The [portable preferences](../desktop/codex/config.example.toml) include this setting. See the [restore instructions](../README.md#2-restore-ghostty-codex-and-vs-code).
 
-    ln -sfnT "$HOME/.codex/packages/standalone/current/bin/codex" "$HOME/.local/bin/codex"
-
-The repository’s link check expects the wrapper and reports the direct link as a difference.
+The repository’s link check expects the wrapper and reports a direct link as a difference. Run `bash desktop/restore-links.sh --check` from the repository root to review all link differences before using `--apply` to restore them.
