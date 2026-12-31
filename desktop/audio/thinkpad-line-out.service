@@ -9,6 +9,9 @@ Environment=LC_ALL=C
 ExecStart=/usr/bin/python3 -I %h/.local/libexec/thinkpad-line-out.py
 Restart=on-failure
 RestartSec=3s
+RestartSteps=4
+RestartMaxDelaySec=30s
+TimeoutStopSec=5s
 
 [Install]
 WantedBy=graphical-session.target

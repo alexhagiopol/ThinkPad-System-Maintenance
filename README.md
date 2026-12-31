@@ -60,6 +60,12 @@ See the [charging measurements and reset test](charging-2026-12-23.md) and [Ubun
 | 3.5 mm line-out | [Audio setup](desktop/audio/README.md) | A user service exposes the analog output when the codec detects a stereo line-out cable. |
 | Camera | [libcamera build and tuning](libcamera/README.md), [IPU7 driver](ipu7/README.txt) | Dracut includes IPU7 firmware in the boot image. DKMS builds from a root-owned source copy. The profile selector copies the selected YAML into the user configuration. |
 
+### Using the audio outputs
+
+Plug an aux cable into the ThinkPad to add **3.5 mm Line Out** to **Settings → Sound → Output**. Unplug it to remove that output. You can choose **Speaker** or a connected Bluetooth device at any time, even while the aux cable is plugged in. When WirePlumber chooses automatically, Bluetooth playback has priority over line-out, and line-out has priority over the internal speakers. WirePlumber remembers output selections you make in Sound Settings.
+
+The line-out service starts at sign-in and reconnects the stereo path if PipeWire rebuilds the audio graph. Regular wired headphones and headsets use Ubuntu’s headphone and headset outputs. The audio guide covers first-time setup, updating the service after a pull, and disabling it if Ubuntu starts providing the line-out route itself. [Audio setup and recovery](desktop/audio/README.md)
+
 ## Checks and maintenance
 
 Run commands from the project root. `bash verify.sh` checks the desktop links first, then the camera files, active profile, Brave policy, GNOME shortcuts and Mos installation.
@@ -73,10 +79,11 @@ sudo bash ipu7/dkms/setup.sh --check
 sudo bash ipu7/boot-firmware.sh --check
 ```
 
-Run the repository tests from the project directory. The maintenance tests cover rollback, boot firmware, DKMS source preparation and simulated kernel updates. They require `cpio` and `lsinitrd`. The Mos tests cover the touchpad filter and wheel helper.
+Run the repository tests from the project directory. The maintenance tests cover rollback, boot firmware, DKMS source preparation and simulated kernel updates. They require `cpio` and `lsinitrd`. The audio tests cover repeated jack changes, stereo routing and recovery with simulated audio services. The Mos tests cover the touchpad filter and wheel helper.
 
 ```bash
 python3 tests/maintenance.py
+python3 -B -m unittest discover -s tests -p 'test_line_out.py'
 bash Mos/tests/touchpad-settings.sh
 /usr/bin/python3 Mos/tests/wheel-settings.py
 ```
