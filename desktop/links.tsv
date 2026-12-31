@@ -8,3 +8,5 @@
 .config/brave-local-policy/private-windows-and-leechblock.json	desktop/brave/private-windows-and-leechblock.json
 .config/libcamera/configuration.yaml	libcamera/config/configuration.yaml
 .config/systemd/user/wireplumber.service.d/30-ipu7-camera-access.conf	libcamera/config/30-ipu7-camera-access.conf
+.config/systemd/user/thinkpad-line-out.service	desktop/audio/thinkpad-line-out.service
+.local/libexec/thinkpad-line-out.py	desktop/audio/line-out.py

@@ -57,6 +57,7 @@ See the [charging measurements and reset test](charging-2026-12-23.md) and [Ubun
 | VS Code | [User settings and shortcuts](desktop/vscode/) | Built-in AI features are disabled, the right sidebar starts hidden and Ctrl+Shift+C copies text. |
 | Brave | [Managed policy](desktop/brave/private-windows-and-leechblock.json) | The policy disables private and Tor windows and installs LeechBlock NG. |
 | Mos | [App and backends](Mos/README.md) | GNOME Shell loads the touchpad filter for this account. Smooth Scroll Linux handles external mouse wheels through a system service. |
+| 3.5 mm line-out | [Audio setup](desktop/audio/README.md) | A user service exposes the analog output when the codec detects a stereo line-out cable. |
 | Camera | [libcamera build and tuning](libcamera/README.md), [IPU7 driver](ipu7/README.txt) | Dracut includes IPU7 firmware in the boot image. DKMS builds from a root-owned source copy. The profile selector copies the selected YAML into the user configuration. |
 
 ## Checks and maintenance
@@ -133,6 +134,8 @@ bash desktop/restore-links.sh --check
 ```
 
 The script links Ghostty’s command, desktop entry, theme config, and Ubuntu’s default-terminal preference to the project. It also links the Codex launcher and VS Code settings. If a shell was open before installation, run `hash -r` in Bash so it looks up the commands again.
+
+**3.5 mm line-out.** On the ThinkPad, enable the [line-out service](desktop/audio/README.md) after restoring the links.
 
 **Ghostty.** The build selected by `ghostty-pixel-scroll/current` preserves fractional mouse-wheel distances and supports smooth touchpad scrolling with a completed selection. The linked config selects Catppuccin Mocha. Verify the launch paths, then open a new window with **Ctrl+Alt+T**. Run `seq 200`, highlight some lines, release the mouse button, and scroll with two fingers. With Mos wheel smoothing enabled, turn the mouse wheel one click and check that the scroll distance feels normal. [Ubuntu’s default terminal documentation](https://ubuntu.com/desktop/docs/en/26.04/how-to/change-the-default-terminal/)
 

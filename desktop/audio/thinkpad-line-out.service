@@ -1,0 +1,14 @@
+[Unit]
+Description=ThinkPad 3.5 mm stereo line-out support
+Wants=pipewire.service wireplumber.service
+After=pipewire.service wireplumber.service
+PartOf=graphical-session.target
+
+[Service]
+Environment=LC_ALL=C
+ExecStart=/usr/bin/python3 -I %h/.local/libexec/thinkpad-line-out.py
+Restart=on-failure
+RestartSec=3s
+
+[Install]
+WantedBy=graphical-session.target
