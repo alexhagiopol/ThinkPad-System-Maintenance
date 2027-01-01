@@ -38,16 +38,52 @@ selected() {
 exec 9>/run/lock/thinkpad-ipu7-dkms.lock
 flock -n 9 || fail "Another IPU7 DKMS setup is running."
 
+rebuild_initrd() {
+    local target=$1 image=$2
+    (
+        set -euo pipefail
+        umask 077
+        exec 8>/run/lock/thinkpad-ipu7-boot-firmware.lock
+        flock -x 8
+        [[ -s $image && ! -L $image ]] || fail "Expected a regular boot image at $image."
+        backup=$(mktemp -d "$(dirname -- "$image")/.thinkpad-ipu7-dkms.XXXXXX")
+        restore=false
+        cleanup() {
+            local result=$?
+            trap - EXIT
+            if $restore; then
+                if ! mv -fT -- "$backup/initrd" "$image"; then
+                    printf 'Boot image rollback failed. Backup remains at %s\n' "$backup/initrd" >&2
+                    exit 1
+                fi
+                printf 'Restored previous boot image at %s\n' "$image" >&2
+            fi
+            rm -rf -- "$backup"
+            exit "$result"
+        }
+        trap cleanup EXIT
+        trap 'exit 130' INT
+        trap 'exit 143' TERM
+        cp -a --reflink=auto -- "$image" "$backup/initrd"
+        restore=true
+        update-initramfs -u -k "$target"
+        [[ -s $image ]]
+        lsinitrd "$image" >/dev/null
+        restore=false
+    )
+}
+
 # Avoid rebuilding unrelated boot images. Check all installed kernels on removal.
 refresh_image() {
-    local target=$1 image=/boot/initrd.img-$1 listing
+    local target=$1 image=/boot/initrd.img-$1 listing dropin=/etc/dracut.conf.d/60-thinkpad-ipu7-firmware.conf
     [[ -f $image ]] || return 0
     listing=$(lsinitrd "$image") || fail "Could not inspect $image."
     if grep -Eq '/intel[-_]ipu7[-_]isys\.ko(\..*)?$' <<< "$listing"; then
-        if [[ $target == "$k" ]]; then
+        if [[ $target == "$k" && -f $dropin && ! -L $dropin ]] &&
+            cmp -s -- ../60-thinkpad-ipu7-firmware.conf "$dropin"; then
             bash ../boot-firmware.sh --rebuild
         else
-            update-initramfs -u -k "$target"
+            rebuild_initrd "$target" "$image"
         fi
     fi
 }

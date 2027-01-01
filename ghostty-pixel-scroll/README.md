@@ -1,6 +1,6 @@
 # Ghostty pixel scrolling
 
-This directory holds the patched Ubuntu Ghostty 1.3.0 build, the source, and its launcher. The current symlink selects the build used by launch.sh. Run run-test.sh to open the verified build with a separate test window and logging.
+This directory holds the patched Ubuntu Ghostty 1.3.0 build, the Ubuntu source archives in `inputs/`, the port scripts, and its launcher. The current symlink selects the build used by launch.sh. Run run-test.sh to open the verified build with a separate test window and logging.
 
 Both ~/.local/bin/ghostty and ~/.local/share/applications/com.mitchellh.ghostty.desktop link here. Ubuntu’s terminal preference still selects the Ghostty desktop ID. The local desktop file opens the patched binary even when an Ubuntu Ghostty process is already running.
 

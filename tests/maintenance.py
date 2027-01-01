@@ -185,6 +185,40 @@ printf 'new boot image' > "$BOOT_IMAGE"
             run(compatibility + [kernel], work, env, False)
         print("IPU7 DKMS: compatible update accepted, incompatible drivers and legacy overrides skipped.")
 
+        select = ["bash", str(repo / "libcamera/tuning/select.sh")]
+        active_profile = home / ".config/libcamera/ipa/softisp/imx471.yaml"
+        assert not active_profile.exists()
+        run(select + ["warm-highlights", "--stage"], work, env)
+        assert active_profile.read_bytes() == (repo / "libcamera/tuning/warm-highlights.yaml").read_bytes()
+        run(select + ["warm", "--stage"], work, env)
+        assert active_profile.read_bytes() == (repo / "libcamera/tuning/warm.yaml").read_bytes()
+        run(select + ["nonexistent", "--stage"], work, env, False)
+        write(active_profile, "custom local tuning\n")
+        run(select + ["warm-highlights", "--stage"], work, env, False)
+        assert active_profile.read_text() == "custom local tuning\n"
+        print("Camera tuning: fresh install, switching, and unrecognized edit preservation passed.")
+
+        setup_script = (repo / "ipu7/dkms/setup.sh").read_text()
+        rebuild_fn = setup_script[setup_script.index("rebuild_initrd() {"):setup_script.index("# Avoid rebuilding")]
+        rebuild_fn = rebuild_fn.replace("/run/lock/thinkpad-ipu7-boot-firmware.lock", '"$TEST_DIR/dkms-boot.lock"')
+        write(tools / "lsinitrd", """#!/bin/bash
+[[ -s $1 && ! $FAIL_LIST ]]
+""", True)
+        dkms_rebuild = ["bash", "-c", "set -euo pipefail\nfail() { echo \"$*\" >&2; exit 1; }\n"
+                        + rebuild_fn + "\nrebuild_initrd test-kernel \"$1\"", "test-dkms-initrd", str(image)]
+        for failure in ("FAIL_UPDATE", "FAIL_LIST"):
+            write(image, "original dkms image")
+            run(dkms_rebuild, work, dict(image_env, **{failure: "1"}), False)
+            assert image.read_text() == "original dkms image"
+        run(dkms_rebuild, work, image_env)
+        assert image.read_text() == "new boot image"
+        print("IPU7 DKMS initrd: fallback rebuild and atomic rollback passed.")
+
+        env_fallback = run(["bash", "-c", 'source "$1"; printf "%s|%s\n" "$CC" "$CXX"',
+                            "test-env", str(repo / "libcamera/env.sh")], work, env)
+        assert env_fallback.strip() == "/usr/bin/gcc|/usr/bin/g++"
+        print("Camera env: partial toolchain fallback to system compiler passed.")
+
 
 if __name__ == "__main__":
     main()

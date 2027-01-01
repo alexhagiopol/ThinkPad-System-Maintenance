@@ -26,10 +26,12 @@ else
     sha256sum --quiet -c "$project/libcamera/installed.sha256"
 fi
 (cd "$project/ipu7" && sha256sum --quiet -c build.sha256 signed.sha256)
+printf '%s  %s\n' b098d83226b515597743a10da8a0e62222a16d84484bd55f49329aa823c46a93 \
+    "$project/ipu7/dkms/ipu7-7.0.0-56.56.tar.xz" | sha256sum --quiet -c -
 bash "$project/desktop/gnome-settings.sh" --check
 mos_data=${XDG_DATA_HOME:-$HOME/.local/share}
 mos_launcher="$mos_data/applications/io.github.ThinkPadMaintenance.MosForUbuntu.desktop"
-if [[ ! -s $mos_data/mos-for-ubuntu/libmos-touchpad.so ]] ||
+if [[ ! -s $mos_data/mos-for-ubuntu/libmos-touchpad.so || ! -r $mos_launcher ]] ||
     ! grep -Fxq -- "Exec=/usr/bin/python3 -I \"$project/Mos/app.py\"" "$mos_launcher"; then
     printf 'Mos touchpad library or launcher needs setup. See Mos/README.md.\n' >&2
     exit 1

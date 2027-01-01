@@ -1,5 +1,6 @@
 import importlib.util
 from pathlib import Path
+import signal
 import subprocess
 import unittest
 from unittest.mock import Mock, patch
@@ -86,6 +87,26 @@ class JackModeTests(unittest.TestCase):
         stop.assert_called_once_with(monitor)
         monitor.stdout.close.assert_called_once()
 
+    def test_monitor_cleans_up_children_on_sigterm(self):
+        monitor = Mock()
+        previous = signal.getsignal(signal.SIGTERM)
+        with (patch.object(line_out.subprocess, "Popen", return_value=monitor),
+              patch.object(line_out.selectors, "DefaultSelector") as selector,
+              patch.object(line_out, "LineOut") as controller,
+              patch.object(line_out, "stop") as stop):
+            controller.return_value.reconcile.return_value = 10
+            selector.return_value.__enter__.return_value.select.side_effect = (
+                lambda _: signal.raise_signal(signal.SIGTERM)
+            )
+            with self.assertRaises(SystemExit) as exited:
+                line_out.main()
+
+        self.assertEqual(exited.exception.code, 0)
+        self.assertEqual(signal.getsignal(signal.SIGTERM), previous)
+        controller.return_value.close.assert_called_once()
+        stop.assert_called_once_with(monitor)
+        monitor.stdout.close.assert_called_once()
+
 
 class GraphTests(unittest.TestCase):
     def test_only_the_native_analog_playback_pcm_is_a_candidate(self):
@@ -121,6 +142,10 @@ class GraphTests(unittest.TestCase):
                 modified = graph[:-1] + ([replacement] if replacement else [])
                 self.assertFalse(line_out.stereo_linked(modified, graph[0]))
         self.assertFalse(line_out.stereo_linked(graph + [link(14, 8, 10, target_node=99)], graph[0]))
+        self.assertFalse(line_out.stereo_linked(
+            graph + [pipewire_object("Node", 15, {"node.name": line_out.SINK_NAME})], graph[0]))
+        self.assertFalse(line_out.stereo_linked(
+            graph + [pipewire_object("Node", 16, {"node.name": line_out.PLAYBACK_NAME})], graph[0]))
 
     def test_loopback_keeps_wireplumber_in_control_of_app_outputs(self):
         with patch.object(line_out.subprocess, "Popen") as popen:

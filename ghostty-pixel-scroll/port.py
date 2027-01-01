@@ -106,18 +106,17 @@ edit('src/Surface.zig', '''        const poff: f64 = self.mouse.pending_scroll_y
             rounded
         else
             @trunc(rows);
-        self.mouse.pending_scroll_y = if (gtk_wheel)
-            (rows - amount) * cell_height
-        else if (amount == 0)
+        self.mouse.pending_scroll_y = if (amount == 0)
             poff
         else
-            poff - (rows * cell_height);
+            (rows - amount) * cell_height;
 
         if (amount == 0) break :y .{};
         const delta: isize = @intFromFloat(amount);
 ''')
 edit('src/Surface.zig', '''        if (y.delta != 0) {
-            // Modify our viewport, this requires a lock since it affects''', '''        if (comptime builtin.os.tag == .linux) {
+            // Modify our viewport, this requires a lock since it affects''', '''        var pixel_scrolled = false;
+        if (comptime builtin.os.tag == .linux) {
             // Align to rows while dragging to keep selection hit testing stable.
             const selecting = self.mouse.click_state[@intFromEnum(input.MouseButton.left)] == .press;
             if ((scroll_mods.precision or gtk_wheel) and yoff != 0 and !selecting and
@@ -146,13 +145,13 @@ edit('src/Surface.zig', '''        if (y.delta != 0) {
                         .cell_height = height,
                     };
                     self.mouse.pending_scroll_y = 0;
-                    return self.queueRender();
+                    pixel_scrolled = true;
                 }
             }
-            if (yoff != 0) self.renderer_state.mouse.scroll = .{};
+            if (!pixel_scrolled and yoff != 0) self.renderer_state.mouse.scroll = .{};
         }
 
-        if (y.delta != 0) {
+        if (!pixel_scrolled and y.delta != 0) {
             // Modify our viewport, this requires a lock since it affects''')
 edit('src/Surface.zig', '''    // Always record our latest mouse state
     self.mouse.click_state''', '''    // Mouse hit testing uses whole-row coordinates. Align before a click.

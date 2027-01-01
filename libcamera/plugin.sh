@@ -1,9 +1,13 @@
+#!/usr/bin/env bash
 source "$(dirname -- "${BASH_SOURCE[0]}")/env.sh"
 d=$root/downloads/pipewire/spa/plugins/libcamera
 install_prefix="${DESTDIR:-}$prefix"
 mkdir -p plugin
 cd plugin
 opt=(-DCameraLocationFront=LocationFront -DCameraLocationBack=LocationBack -DCameraLocationExternal=LocationExternal -O2 -fPIC -D_GNU_SOURCE -I"$tool/include/spa-0.2" -I"$install_prefix/include/libcamera" -pthread)
+if [[ $tool != /usr ]]; then
+    opt+=(-I/usr/include/spa-0.2)
+fi
 "$CC" "${opt[@]}" -c "$d/libcamera.c"
 objects=(libcamera.o)
 for f in "$d"/*.cpp; do

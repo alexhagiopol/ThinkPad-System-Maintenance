@@ -2,18 +2,20 @@
 
 This repository contains the desktop configuration, camera fixes and [recovery instructions](#recover-on-a-fresh-thinkpad) for a Lenovo ThinkPad X1 Carbon Gen 14 (21V8). The [original hardware audit](audit.md) records the initial setup.
 
-## Machine status through December 24, 2026
+## Machine status through December 28, 2026
 
 Ubuntu 26.04.1 LTS is running `7.0.0-56-generic` with Secure Boot enabled, BIOS 1.19 and embedded controller N4OHT43W (1.13).
 
 | Area | Verified result |
 |---|---|
-| Display | Intermittent horizontal bands in Brave and Ghostty did not recur during brief tests at 60 Hz or after returning to 120 Hz. Fixed 120 Hz is active and saved. The cause remains open. |
+| Display | Intermittent horizontal streaks recurred at 60 Hz. The saved internal panel mode is 2880 × 1800 at 60 Hz. |
 | Camera | GNOME Camera streamed at 1920 × 1080. The motion test showed clean video without ghosting, colored streaks or flicker. |
 | Driver | The signed `thinkpad-ipu7/1.0` DKMS module is loaded. The original override remains available on `7.0.0-48-generic`. |
 | Image processing | PipeWire 1.6.2 uses the local libcamera 0.8.0 plugin and `warm-highlights`. |
 | Audio | Headphone playback passed a silent stereo test after a service restart interrupted Lollypop. The built-in microphone is detected. |
-| Power | Battery energy was rising during the latest check. Intermittent USB-C charging loss remains unresolved. |
+| Power | Intermittent charging indicators recurred with the 100 W StarTech. UPower logged 22 brief changes to discharging on the morning of December 28. |
+
+See the [December 28 follow-up](display-charging-2026-12-28.md) for the current display and charging tests, kernel and firmware fixes, and Fedora comparison.
 
 ### Built-in display investigation
 
@@ -21,7 +23,7 @@ On December 24, occasional horizontal bands appeared in Brave and Ghostty on the
 
 No bands appeared during a one-minute trial at 60 Hz, several more minutes at 60 Hz or the first few minutes back at 120 Hz. Resolution stayed at 2880 × 1800 with 200% scaling. Intel Panel Replay and selective fetch were active at both rates. Variable refresh was off. The logs showed no new graphics faults during the comparison. The selective fetch warning at startup also appeared on the older kernel.
 
-**Keep 120 Hz for normal use** and watch for a recurrence after sleep. The short tests could not establish whether refresh rate, resume or the Intel driver caused the bands. If they return, record the time and what was moving on screen before changing settings. No kernel options were changed. See the [display investigation](display-2026-12-24.md) for the driver findings and a possible one-boot test with Panel Replay disabled.
+The December 28 recurrence at 60 Hz makes a one-boot test with Panel Replay disabled the next comparison. See the [December 24 display investigation](display-2026-12-24.md) for the original driver findings.
 
 ### Camera investigation
 
@@ -88,11 +90,11 @@ bash Mos/tests/touchpad-settings.sh
 /usr/bin/python3 Mos/tests/wheel-settings.py
 ```
 
-The checked-in Ghostty source and build live under `ghostty-pixel-scroll/`. The two port scripts reproduce the custom source from the Ubuntu archives in `inputs/`. Keep a previous working build when testing a rebuild. [Ghostty build and update guide](ghostty-pixel-scroll/README.md)
+The patched Ghostty build, Ubuntu source archives, and port scripts live under `ghostty-pixel-scroll/`. The two port scripts reproduce the custom source from the Ubuntu archives in `inputs/`. Keep a previous working build when testing a rebuild. [Ghostty build and update guide](ghostty-pixel-scroll/README.md)
 
 ## Recover on a fresh ThinkPad
 
-These steps recreate the project’s maintenance configuration on an **x86-64 ThinkPad X1 Carbon Gen 14 (Lenovo 21V8)** running **Ubuntu 26.04 LTS with GNOME**. The saved desktop entry and camera config use the original login and path, `/home/hagiopol/projects/ThinkPad-System-Maintenance`. Use that path for a like-for-like restore. For a different login, adjust the absolute paths in the Ghostty desktop entry and the libcamera configuration before restoring links.
+These steps recreate the project’s maintenance configuration on an **x86-64 ThinkPad X1 Carbon Gen 14 (Lenovo 21V8)** running **Ubuntu 26.04 LTS with GNOME**. The saved desktop entry, camera config, and fallback `libcamera/installed.sha256` use the original login and path, `/home/hagiopol/projects/ThinkPad-System-Maintenance`. Use that path for a like-for-like restore. For a different login, adjust the absolute paths in the Ghostty desktop entry and the libcamera configuration before restoring links (and rebuild libcamera to generate `installed.local.sha256`).
 
 User documents, app profiles, SSH keys, credentials, and firmware settings are separate from this repo. Sign in to apps again and restore personal data from its own backup.
 
@@ -153,14 +155,17 @@ ghostty +validate-config
 ghostty +show-config | grep '^theme ='
 ```
 
-To rebuild the same version, use the matching Ubuntu build dependencies and run the following. The source under `build-src` already has the local patches applied. Keep the previous build until the touchpad and mouse-wheel checks pass.
+To rebuild the same version, use the matching Ubuntu build dependencies and run the following. Keep the previous build until the touchpad and mouse-wheel checks pass.
 
 ```bash
 cd ghostty-pixel-scroll
 sudo apt-get --no-install-recommends --no-remove build-dep \
   "$PWD/inputs/ghostty_1.3.0~us1-0ubuntu1.2.dsc"
+dpkg-source -x inputs/ghostty_1.3.0~us1-0ubuntu1.2.dsc build-src
 (
   cd build-src
+  python3 ../port.py
+  python3 ../port-vscode-input.py
   ZIG_GLOBAL_CACHE_DIR="$PWD/debian/zig-cache" zig0.15 build \
     -Dcpu=baseline -Doptimize=ReleaseFast -Dpie=true \
     -fsys=freetype -fsys=harfbuzz -fsys=fontconfig -fsys=libpng -fsys=zlib \

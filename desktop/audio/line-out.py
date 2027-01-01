@@ -5,6 +5,7 @@ import json
 import logging
 import re
 import selectors
+import signal
 import subprocess
 import time
 
@@ -70,12 +71,17 @@ def analog_target(graph):
 
 
 def stereo_linked(graph, target):
-    nodes = {
-        node.get("info", {}).get("props", {}).get("node.name"): node["id"]
-        for node in objects(graph, "Node")
-    }
-    if SINK_NAME not in nodes or PLAYBACK_NAME not in nodes:
+    sink_ids = []
+    playback_ids = []
+    for node in objects(graph, "Node"):
+        name = node.get("info", {}).get("props", {}).get("node.name")
+        if name == SINK_NAME:
+            sink_ids.append(node["id"])
+        elif name == PLAYBACK_NAME:
+            playback_ids.append(node["id"])
+    if len(sink_ids) != 1 or len(playback_ids) != 1:
         return False
+    playback_id = playback_ids[0]
     channels = {
         port["id"]: port.get("info", {}).get("props", {}).get("audio.channel")
         for port in objects(graph, "Port")
@@ -83,7 +89,7 @@ def stereo_linked(graph, target):
     linked = []
     for link in objects(graph, "Link"):
         info = link.get("info", {})
-        if info.get("output-node-id") != nodes[PLAYBACK_NAME]:
+        if info.get("output-node-id") != playback_id:
             continue
         if info.get("input-node-id") != target["id"] or info.get("state") not in ("paused", "active"):
             return False
@@ -168,6 +174,10 @@ class LineOut:
 
 
 def main():
+    def handle_sigterm(signum, frame):
+        raise SystemExit(0)
+
+    previous_sigterm = signal.signal(signal.SIGTERM, handle_sigterm)
     monitor = subprocess.Popen(
         ["/usr/bin/stdbuf", "-oL", "/usr/sbin/alsactl", "monitor", CARD],
         stdout=subprocess.PIPE, bufsize=0,
@@ -190,6 +200,7 @@ def main():
                     if any(MODE_EVENT in event for event in events):
                         break
     finally:
+        signal.signal(signal.SIGTERM, previous_sigterm)
         line_out.close()
         stop(monitor)
         monitor.stdout.close()

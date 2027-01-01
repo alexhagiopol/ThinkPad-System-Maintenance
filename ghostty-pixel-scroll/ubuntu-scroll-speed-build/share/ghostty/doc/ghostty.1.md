@@ -1,4 +1,4 @@
-% GHOSTTY(1) Version 1.3.0-master+0c26d3f | Ghostty terminal emulator
+% GHOSTTY(1) Version 1.3.0-dev+0000000 | Ghostty terminal emulator
 
 # NAME
 
